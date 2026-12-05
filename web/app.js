@@ -17,7 +17,7 @@ let cands = [], candFor = null, inbox = null;
 let undoFn = null, toastTimer = 0, hudTimer = 0, hudBase = null, errorAt = 0;
 let confirmFn = null, qTimer = 0;
 // the song book on the idle screen: its own list, separate from the drawer's (songs / songSel)
-const book = { songs: [], offset: 0, more: false, seq: 0, loading: false, sig: "", mark: "", reserving: false, from: null, jump: 0 };
+const book = { songs: [], offset: 0, more: false, seq: 0, loading: false, sig: "", mark: "", reserving: false, from: null, jump: 0, tried: "" };
 
 // ------------------------------------------------------------------ i18n
 const t = (k) => (I18N[lang] && I18N[lang][k]) ?? I18N.en[k] ?? k;
@@ -381,6 +381,10 @@ async function loadBook(reset) {
   if (seq !== book.seq) return;
   book.loading = false;
   const got = r.songs || [];
+  if (reset && book.from !== null && !got.length) {   // jumped past the last song: show the book from the start again
+    book.from = null;
+    return loadBook(true);
+  }
   book.songs = reset ? got : book.songs.concat(got);
   book.offset = offset + got.length;
   book.more = !!r.more;
@@ -420,7 +424,8 @@ function renderBook(errMsg) {
   markBookEntry();
 }
 
-// typing a number highlights that song in the book; a number not loaded yet moves the book to start there
+// typing a number highlights that song in the book. A number past the loaded stretch (or before it, after a jump)
+// moves the book to start there, once per number: a number that is not in the book leaves the book as it is.
 function markBookEntry() {
   const want = entry ? String(Number(entry)) : "";
   if (want === book.mark) return;
@@ -428,15 +433,20 @@ function markBookEntry() {
   $$("#idle-book li.match").forEach((li) => li.classList.remove("match"));
   clearTimeout(book.jump);
   if (!want) {
+    book.tried = "";
     if (book.from !== null) { book.from = null; loadBook(true); }   // entry cleared: back to the start of the book
     return;
   }
   const li = $(`#idle-book li[data-number="${want}"]`);
   if (li) { li.classList.add("match"); li.scrollIntoView({ block: "center" }); return; }   // clear of the fades at the edges
+  if (book.tried === want || !book.songs.length) return;
+  const n = Number(want), first = book.songs[0].number, last = book.songs[book.songs.length - 1].number;
+  const outside = (book.more && n > last) || (book.from !== null && n < first);
+  if (!outside) return;            // inside the loaded stretch: there is no such song
   book.jump = setTimeout(() => {   // wait for the next digit before asking the server
     if (String(Number(entry || "")) !== want) return;
-    book.from = Number(want);
-    book.mark = "";                // highlight again once the rows arrive
+    book.tried = want;
+    book.from = n;
     loadBook(true);
   }, 250);
 }
@@ -470,7 +480,8 @@ function hudToast(s, prev) {
 function setEntry(value) {
   entry = String(value).replace(/\D/g, "").slice(0, 8);
   const numin = $("#numin");
-  if (document.activeElement !== numin && numin.value !== entry) numin.value = entry;
+  // also while the box has focus: Esc must empty what the guest sees (typing leaves value == entry, caret untouched)
+  if (numin.value !== entry) numin.value = entry;
   $("#pill-digits").textContent = entry;
   $("#entry-pill").hidden = !(entry && S && S.phase !== "idle");
   updatePreview();
@@ -1192,8 +1203,9 @@ function onKeyDown(e) {
     return;
   }
   if (k === "Tab") return;   // anywhere else Tab moves focus, so the keyboard reaches every button
-  // a focused button keeps its own Space and Enter: no global pause, no number reserve on top of its click
-  if (tag === "button" && (k === " " || k === "Enter")) return;
+  // a focused button was reached with the keyboard (mouse clicks drop focus, see below): it keeps its own Space and
+  // Enter, with no global pause on top of its click; Enter with a typed number still reserves it
+  if (tag === "button" && (k === " " || (k === "Enter" && !entry))) return;
 
   if (/^[0-9]$/.test(k)) { e.preventDefault(); setEntry(entry + k); if (S && S.phase === "idle") focusNum(); return; }
   if (k === "Enter") { if (entry) { e.preventDefault(); reserveEntry(); } return; }
@@ -1382,6 +1394,12 @@ wireOverlays();
 wireSettings();
 setTransport("idle");
 addEventListener("keydown", onKeyDown);
+// A mouse click must not leave focus on a button of the TV screen: Space and Enter then stay the app's keys
+// (pause, reserve). Keyboard clicks (detail 0) and buttons inside an open panel keep their focus.
+addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("button");
+  if (b && e.detail > 0 && !stack.length && document.activeElement === b) b.blur();
+});
 addEventListener("error", (e) => report(`${e.message} at ${(e.filename || "").split("/").pop()}:${e.lineno}`));
 addEventListener("unhandledrejection", (e) => report("promise: " + ((e.reason && e.reason.message) || e.reason)));
 // closing the TV window stops the whole app (the server waits 3 s so a reload doesn't count)

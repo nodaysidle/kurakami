@@ -204,8 +204,7 @@ Needs a Chromium-based browser for the app window (Omarchy default; Helium and C
 used when present.
 
 **First run:** open **Apps → Kuraoke Kami**, press `S`, add a folder with a start number (e.g. `10000`) and press
-**Add folder & scan**. Type a song number and press Enter. No songs yet? `python3 tests/fixtures.py ~/karaoke-demo` makes a
-demo song of every format (needs ffmpeg).
+**Add folder & scan**. Type a song number and press Enter.
 
 ## Where things live
 

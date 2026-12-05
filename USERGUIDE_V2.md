@@ -27,7 +27,7 @@ If you start it while it is already running, it just opens the screen again.
 
 | Screen | When | What you see |
 |---|---|---|
-| **Idle** | nothing is playing | a big box "Type a song number", how many songs you have, and what is queued next |
+| **Idle** | nothing is playing | a big number box with a blinking cursor and the song book on the right |
 | **Intro** | a few seconds before each song | the song number, title, artist, a countdown bar, and a warning if the song has no lyrics or lyrics that may be out of sync |
 | **Singing** | during the song | two lines of lyrics in the middle; sung words turn amber. At the bottom: a progress bar, time played / time left, restart and pause buttons, and "Up next" |
 | **Error** | a file can't play | the reason, and "Skipping in 5 s"; then the next song starts |

@@ -110,14 +110,11 @@ input[type="checkbox"] { min-height: 0; width: 1.15em; height: 1.15em; accent-co
   font-family: var(--font-display); font-size: clamp(64px, 11.5vw, 210px); font-weight: 800; line-height: 1.12; letter-spacing: -.03em;
   font-variant-numeric: tabular-nums; color: var(--accent); min-height: 1.12em;
 }
-/* prompts are real labels stacked on their input, hidden once it has text */
+/* no hint text in fields: an empty number box is its accent outline and the caret */
 .stack { display: grid; align-items: center; min-width: 0; }
 .stack > * { grid-area: 1 / 1; min-width: 0; }
-.prompt { pointer-events: none; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stack:has(input:valid) .prompt { visibility: hidden; }
-.numprompt { font-size: clamp(24px, 3.1vw, 58px); font-weight: 500; }
 .searchbox .stack { flex: 1; }
-.numinput:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+.numinput:focus { outline: 2px solid var(--accent); outline-offset: 6px; caret-color: var(--accent); }
 .preview { font-size: clamp(18px, 2.05vw, 38px); display: flex; flex-wrap: wrap; align-items: baseline; gap: .15em .5em; min-height: 1.4em; }
 .preview .pv-num { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
 .preview .pv-title { color: var(--ink); font-weight: 600; }
@@ -364,7 +361,6 @@ table.keys td { color: var(--ink); }
     align-items: start; gap: 3.5vh; padding: 6vh 5vw 10vh;
   }
   .numinput { font-size: clamp(56px, 17vw, 150px); }
-  .numprompt { font-size: clamp(22px, 5.2vw, 44px); }
   .preview { font-size: clamp(16px, 3.4vw, 28px); }
   .idle-side { padding: 2vh 3vw; }
   .side-title { font-size: clamp(20px, 3.6vw, 30px); }
