@@ -201,6 +201,42 @@ private slots:
         QCOMPARE(backend.displayPath(""), QString());
     }
 
+    // Closing the window mid-job must not drop the job's result: speech
+    // recognition takes minutes, and its lyrics are written back on the GUI
+    // thread once it is done, so the app has to outlive its window.
+    void speechTimingFinishesAfterTheWindowCloses() {
+        QTemporaryDir dir;
+        const QString songs = dir.path() + "/timing";
+        QVERIFY(QDir().mkpath(songs));
+        QProcess ffmpeg;
+        ffmpeg.start("ffmpeg", {"-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=440:d=3", songs + "/Singer - Slow Song.mp3"});
+        QVERIFY(ffmpeg.waitForFinished(60000) && ffmpeg.exitCode() == 0);
+        // The stand-in for the speech-recognition venv answers late, the way
+        // a real model does, so the window closes while it is still working.
+        const QString python = qEnvironmentVariable("XDG_DATA_HOME") + "/kuraoke-kami/whisper/bin/python";
+        QVERIFY(QDir().mkpath(QFileInfo(python).path()));
+        QVERIFY(write(python, "#!/bin/sh\n[ \"$1\" = -c ] && exit 0\nsleep 1\n"
+                              "echo '{\"language\": \"en\", \"segments\": [{\"start\": 0.5, \"end\": 1.5, \"text\": \"La la\","
+                              " \"words\": [{\"w\": \" La\", \"s\": 0.5, \"e\": 0.9}, {\"w\": \" la\", \"s\": 1.0, \"e\": 1.4}]}]}'\n"));
+        QFile(python).setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+
+        Backend backend(dir.path() + "/language");
+        QCOMPARE(backend.addFolder(songs, 70000, "en", ""), QString());
+        QTRY_VERIFY(!backend.songByNumber(70000).isEmpty());
+        QTRY_VERIFY(backend.whisperReady());
+        const qint64 id = backend.songByNumber(70000).value("id").toLongLong();
+        QCOMPARE(backend.timeLyrics(id, "en"), QString());
+
+        QWindow window;
+        window.show();
+        QTimer::singleShot(100, &window, &QWindow::close);
+        QTimer::singleShot(30000, qApp, &QCoreApplication::quit); // a stuck job fails rather than hangs
+        QCoreApplication::exec();
+        QFile::remove(python);
+        QVERIFY(!backend.timing().value("running").toBool());
+        QVERIFY(QFile::exists(songs + "/Singer - Slow Song.lrc"));
+    }
+
     void backendWritesTheLanguageAndKeepsTheTokenOut() {
         QTemporaryDir dir;
         Backend backend(dir.path() + "/language");

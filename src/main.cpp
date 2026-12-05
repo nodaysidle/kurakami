@@ -159,6 +159,13 @@ int main(int argc, char *argv[]) {
             }
         });
     }
+    // Speech timing or an import can keep Kurakami running, windowless, after
+    // the window closes. The song stops with the window, and a new launch opens
+    // a new window rather than asking this one, which is on its way out.
+    QObject::connect(&app, &QGuiApplication::lastWindowClosed, &backend, [&backend, &instance] {
+        backend.engine()->quit();
+        instance.close();
+    });
 
     // `omarchy agent look app` runs the app offscreen with these set, to see
     // the window without a display: size it to OMARCHY_LOOK_SIZE when given,

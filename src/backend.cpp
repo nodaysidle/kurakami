@@ -2,9 +2,12 @@
 
 #include <QDir>
 #include <QDirIterator>
+#include <QEventLoopLocker>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QSaveFile>
+
+#include <memory>
 
 #include "config.h"
 #include "doctor.h"
@@ -408,7 +411,10 @@ QString Backend::timeLyrics(qint64 songId, const QString &lang) {
     m_timing = {{"running", true}, {"id", songId}, {"error", ""}, {"result", ""}, {"share", 0.0}, {"status", ""}};
     emit timingChanged();
     const QJsonObject cfg = m_cfg;
-    m_pool.start([this, cfg, song, lang] {
+    // Closing the window must not throw the timing away: the app stays
+    // running, windowless, until the lyrics are written.
+    auto keep = std::make_shared<QEventLoopLocker>();
+    m_pool.start([this, cfg, song, lang, keep]() mutable {
         Whisper::Timed timed;
         QString error;
         try {
@@ -418,7 +424,7 @@ QString Backend::timeLyrics(qint64 songId, const QString &lang) {
             if (error.isEmpty())
                 error = "failed";
         }
-        QMetaObject::invokeMethod(this, [this, song, timed, error] {
+        QMetaObject::invokeMethod(this, [this, song, timed, error, keep = std::move(keep)] {
             const QString path = song.value("path").toString();
             if (error.isEmpty()) {
                 const QString status = writeLyrics(song, timed.lrc);
@@ -501,7 +507,9 @@ QString Backend::importInbox(const QStringList &names) {
             emit importChanged();
         }, Qt::QueuedConnection);
     };
-    m_pool.start([this, picked, dest, cfg, say] {
+    // An import half done when the window closes finishes, and is scanned in.
+    auto keep = std::make_shared<QEventLoopLocker>();
+    m_pool.start([this, picked, dest, cfg, say, keep]() mutable {
         QJsonObject copy = cfg;
         try {
             const QStringList got = Importer::importGroups(picked, dest, false, true, &copy, say);
@@ -510,7 +518,7 @@ QString Backend::importInbox(const QStringList &names) {
             qCritical("inbox import failed: %s", e.what());
             say(QString("error: %1").arg(QString::fromUtf8(e.what())));
         }
-        QMetaObject::invokeMethod(this, [this] {
+        QMetaObject::invokeMethod(this, [this, keep = std::move(keep)] {
             m_importing = false;
             emit importChanged();
             startScan(false);
