@@ -24,7 +24,9 @@ constexpr int ProbeTimeoutMs = 20 * 1000;
 
 [[noreturn]] void fail(const QString &message) { throw std::runtime_error(message.toStdString()); }
 
-// An installed copy first, so a packaged app never runs scripts from wherever it was built.
+// Next to the binary first: <prefix>/share/kurakami when installed, and the
+// source tree's share/kurakami when run from build/. No build path is
+// compiled in, so a package carries no trace of where it was built.
 QString locate(const QString &name) {
     QStringList places;
     if (QCoreApplication::instance())
@@ -32,7 +34,6 @@ QString locate(const QString &name) {
     const QString xdg = QStandardPaths::locate(QStandardPaths::GenericDataLocation, "kurakami/" + name);
     if (!xdg.isEmpty())
         places << xdg;
-    places << QStringLiteral(KURAKAMI_SOURCE_DIR "/share/kurakami/") + name;
     for (const QString &p : places)
         if (QFileInfo(p).isFile())
             return QDir::cleanPath(p);

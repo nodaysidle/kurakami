@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(kurakami VERSION 0.2.0 LANGUAGES CXX)
+project(kurakami VERSION 0.2.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,7 +22,7 @@ target_link_libraries(kurakami_core PUBLIC
 target_compile_options(kurakami_core PUBLIC -Wall -Wextra)
 # The lrclib user agent, and where the speech-recognition scripts are found
 # when running from the build tree.
-target_compile_definitions(kurakami_core PRIVATE KURAKAMI_VERSION="${PROJECT_VERSION}" KURAKAMI_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+target_compile_definitions(kurakami_core PRIVATE KURAKAMI_VERSION="${PROJECT_VERSION}")
 
 add_executable(kurakami src/main.cpp src/resources.qrc)
 target_link_libraries(kurakami PRIVATE kurakami_core)
