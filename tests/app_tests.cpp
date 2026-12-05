@@ -480,6 +480,41 @@ private slots:
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!shown("songBook"));
 
+        // The queue: a removed song and a cleared queue both come back with U,
+        // in their places.
+        Engine *karaoke = backend.engine();
+        const QVariantMap sung = karaoke->song();
+        backend.songs()->setProperty("text", QString());
+        QTRY_COMPARE(backend.songs()->rowCount(), 2);
+        QVariantMap other = backend.songs()->at(0);
+        if (other.value("id") == sung.value("id"))
+            other = backend.songs()->at(1);
+        karaoke->reserve(sung);
+        karaoke->reserve(other);
+        karaoke->reserve(sung);
+        auto titles = [&] {
+            QStringList out;
+            for (const QVariant &item : karaoke->queue())
+                out << item.toMap().value("song").toMap().value("title").toString();
+            return out;
+        };
+        const QStringList before = titles();
+        QCOMPARE(before.size(), 3);
+        QVERIFY(before.at(1) != before.at(0));
+        QTest::keyClick(window, Qt::Key_Q);
+        QTRY_VERIFY(opened("queue"));
+        QObject *queue = window->findChild<QObject *>("queue");
+        QMetaObject::invokeMethod(queue, "remove", Q_ARG(QVariant, karaoke->queue().at(1)), Q_ARG(QVariant, 1));
+        QCOMPARE(titles(), QStringList({before.at(0), before.at(2)}));
+        QTest::keyClick(window, Qt::Key_U);
+        QTRY_COMPARE(titles(), before);
+        QMetaObject::invokeMethod(queue, "clear");
+        QVERIFY(titles().isEmpty());
+        QTest::keyClick(window, Qt::Key_U);
+        QTRY_COMPARE(titles(), before);
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!shown("queue"));
+
         QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
         QCoreApplication::removeTranslator(&translator);
     }

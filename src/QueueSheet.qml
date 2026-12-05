@@ -12,15 +12,18 @@ Drawer {
     signal message(string text, var undo)
     readonly property color muted: theme.colors.muted || theme.foreground
 
+    // Undo keeps copies: a list read from engine.queue is a live view of it,
+    // empty again once the song or the queue is gone.
     function remove(item, index) {
+        const song = Object.assign({}, item.song)
         engine.unqueue(item.qid)
-        sheet.message(qsTr("Removed: %1").arg(item.song.title || ""), function () {
-            engine.reserve(item.song, false, index)
+        sheet.message(qsTr("Removed: %1").arg(song.title || ""), function () {
+            engine.reserve(song, false, index)
             sheet.message(qsTr("Queue restored"), null)
         })
     }
     function clear() {
-        const items = engine.queue
+        const items = Array.from(engine.queue, entry => ({ qid: entry.qid, song: Object.assign({}, entry.song) }))
         if (!items.length)
             return
         engine.clearQueue()

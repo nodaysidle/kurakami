@@ -152,9 +152,12 @@ Drawer {
                             focusPolicy: Qt.TabFocus
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("Remove folder")
-                            onClicked: sheet.confirm(qsTr("Remove this folder?"),
-                                                     qsTr("Its songs leave the book until you add the folder again. Re-adding it with the same start number keeps their numbers."),
-                                                     qsTr("Remove"), () => backend.removeFolder(folder.modelData.path))
+                            onClicked: {
+                                const path = folder.modelData.path // the row may be gone by the time Remove is pressed
+                                sheet.confirm(qsTr("Remove this folder?"),
+                                              qsTr("Its songs leave the book until you add the folder again. Re-adding it with the same start number keeps their numbers."),
+                                              qsTr("Remove"), () => backend.removeFolder(path))
+                            }
                         }
                     }
                 }

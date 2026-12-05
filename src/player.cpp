@@ -11,6 +11,7 @@
 #include <cmath>
 #include <signal.h>
 #include <stdexcept>
+#include <sys/prctl.h>
 #include <sys/stat.h>
 
 #include "library.h"
@@ -239,6 +240,9 @@ void Mpv::start() {
             emit failed("mpv did not start");
         }
     });
+    // mpv goes when Kurakami goes, even when it crashes or is killed: no
+    // song keeps playing from a window that is gone.
+    m_process->setChildProcessModifier([] { prctl(PR_SET_PDEATHSIG, SIGTERM); });
     m_process->start("mpv", args);
     m_attempts = 0;
     m_retry.start();

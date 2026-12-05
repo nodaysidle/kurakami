@@ -14,7 +14,10 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QTimer>
+#include <QSocketNotifier>
 #include <QUrl>
+#include <csignal>
+#include <unistd.h>
 
 #include "backend.h"
 #include "cdgview.h"
@@ -44,9 +47,36 @@ bool askOpenInstance() {
         return false;
     socket.write("show\n");
     socket.waitForBytesWritten(500);
-    // Hyprland gives focus only on its own say-so: ask it directly.
-    QProcess::startDetached("hyprctl", {"dispatch", "focuswindow", "class:^(kurakami)$"});
+    // Hyprland gives focus only on its own say-so: ask it directly. 0.57 and
+    // later take a Lua dispatch (the old form fails there, exit 7); older
+    // ones only the old form.
+    QProcess::startDetached("sh", {"-c", "hyprctl dispatch 'hl.dsp.focus({ window = \"class:^(kurakami)$\" })' >/dev/null 2>&1"
+                                         " || hyprctl dispatch focuswindow 'class:^(kurakami)$' >/dev/null 2>&1"});
     return true;
+}
+
+// SIGTERM (logout, kill), SIGINT and SIGHUP end Kurakami the ordinary way, so
+// settings are saved and mpv is told to quit. The handler only writes a byte.
+int signalPipe[2] = {-1, -1};
+
+void quitOnSignals(QCoreApplication &app) {
+    if (pipe(signalPipe) != 0)
+        return;
+    auto *notifier = new QSocketNotifier(signalPipe[0], QSocketNotifier::Read, &app);
+    QObject::connect(notifier, &QSocketNotifier::activated, &app, [] {
+        char byte;
+        if (read(signalPipe[0], &byte, 1) == 1)
+            QCoreApplication::quit();
+    });
+    struct sigaction action {};
+    action.sa_handler = [](int) {
+        const char byte = 1;
+        [[maybe_unused]] const ssize_t n = write(signalPipe[1], &byte, 1);
+    };
+    sigemptyset(&action.sa_mask);
+    action.sa_flags = SA_RESTART;
+    for (int sig : {SIGTERM, SIGINT, SIGHUP})
+        sigaction(sig, &action, nullptr);
 }
 
 } // namespace
@@ -65,6 +95,7 @@ int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
     app.setApplicationName("kurakami");
     app.setApplicationVersion(KURAKAMI_VERSION);
+    quitOnSignals(app);
 
     // Matches the window to kurakami.desktop, so the compositor (Wayland app_id)
     // and the launcher pick up the installed icon. The compiled-in copy covers
@@ -121,9 +152,8 @@ int main(int argc, char *argv[]) {
         QObject::connect(&instance, &QLocalServer::newConnection, &app, [&instance, window] {
             while (QLocalSocket *peer = instance.nextPendingConnection()) {
                 QObject::connect(peer, &QLocalSocket::disconnected, peer, &QObject::deleteLater);
-                if (window) {
+                if (window) { // no raise() on Wayland: hyprctl above brings it forward
                     window->show();
-                    window->raise();
                     window->requestActivate();
                 }
             }
