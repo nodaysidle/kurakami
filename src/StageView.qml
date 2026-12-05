@@ -12,6 +12,8 @@ import "format.js" as Format
 Item {
     id: stage
 
+    // The app's engine, for children with an `engine` property of their own.
+    readonly property var karaoke: engine
     property string entry: ""
     signal reserveRequested(var song)
     signal message(string text)
@@ -122,8 +124,9 @@ Item {
                 fillMode: VideoOutput.PreserveAspectFit
             }
             VideoSync {
-                engine: engine
-                source: engine.video
+                // Inside VideoSync, `engine` is its own property: name the app's through the stage.
+                engine: stage.karaoke
+                source: stage.karaoke.video
                 videoSink: videoOut.videoSink
             }
         }
@@ -226,7 +229,7 @@ Item {
         height: lyrics.height + stage.unit * 4
         visible: lyrics.visible && (video.active || cdg.visible)
         color: theme.background
-        opacity: 0.72
+        opacity: 0.86 // busy video must not show through the words
     }
     Column {
         id: lyrics
