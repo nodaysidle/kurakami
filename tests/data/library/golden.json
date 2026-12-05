@@ -1,0 +1,741 @@
+{
+ "names": [
+  {
+   "in": "Yung Lean - Forever Yung (Official Video)",
+   "clean": "Yung Lean - Forever Yung",
+   "split": [
+    "Forever Yung (Official Video)",
+    "Yung Lean"
+   ],
+   "norm": "yungleanforeveryung"
+  },
+  {
+   "in": "Coma_Cose - CUORICINI (Official Video - Sanremo 2025)",
+   "clean": "Coma Cose - Cuoricini",
+   "split": [
+    "CUORICINI (Official Video - Sanremo 2025)",
+    "Coma Cose"
+   ],
+   "norm": "comacosecuoricini"
+  },
+  {
+   "in": "Artist_-_Song",
+   "clean": "Artist - Song",
+   "split": [
+    "Song",
+    "Artist"
+   ],
+   "norm": "artistsong"
+  },
+  {
+   "in": "Artist - Song [dQw4w9WgXcQ]",
+   "clean": "Artist - Song",
+   "split": [
+    "Song [dQw4w9WgXcQ]",
+    "Artist"
+   ],
+   "norm": "artistsong"
+  },
+  {
+   "in": "Fabri Fibra - Che Fine (Red Bull 64 Bars)",
+   "clean": "Fabri Fibra - Che Fine (Red Bull 64 Bars)",
+   "split": [
+    "Che Fine (Red Bull 64 Bars)",
+    "Fabri Fibra"
+   ],
+   "norm": "fabrifibrachefine"
+  },
+  {
+   "in": "Artist - Topic",
+   "clean": "Artist",
+   "split": [
+    "Topic",
+    "Artist"
+   ],
+   "norm": "artisttopic"
+  },
+  {
+   "in": "Marracash - Stupido Official Video",
+   "clean": "Marracash - Stupido",
+   "split": [
+    "Stupido Official Video",
+    "Marracash"
+   ],
+   "norm": "marracashstupidoofficialvideo"
+  },
+  {
+   "in": "Artist - Song Official Music Video",
+   "clean": "Artist - Song",
+   "split": [
+    "Song Official Music Video",
+    "Artist"
+   ],
+   "norm": "artistsongofficialmusicvideo"
+  },
+  {
+   "in": "Artist - Song Video Ufficiale",
+   "clean": "Artist - Song",
+   "split": [
+    "Song Video Ufficiale",
+    "Artist"
+   ],
+   "norm": "artistsongvideoufficiale"
+  },
+  {
+   "in": "Artist - Official Video Game",
+   "clean": "Artist - Official Video Game",
+   "split": [
+    "Official Video Game",
+    "Artist"
+   ],
+   "norm": "artistofficialvideogame"
+  },
+  {
+   "in": "M83 'Midnight City' Official video [dX3k_QDnzHE]",
+   "clean": "M83 - Midnight City",
+   "split": [
+    "M83 'Midnight City' Official video [dX3k QDnzHE]",
+    ""
+   ],
+   "norm": "m83midnightcityofficialvideo"
+  },
+  {
+   "in": "Artist \"Song Name\"",
+   "clean": "Artist - Song Name",
+   "split": [
+    "Artist \"Song Name\"",
+    ""
+   ],
+   "norm": "artistsongname"
+  },
+  {
+   "in": "Artist – Song",
+   "clean": "Artist - Song",
+   "split": [
+    "Artist – Song",
+    ""
+   ],
+   "norm": "artistsong"
+  },
+  {
+   "in": "Artist | Song",
+   "clean": "Artist - Song",
+   "split": [
+    "Artist | Song",
+    ""
+   ],
+   "norm": "artistsong"
+  },
+  {
+   "in": "Don't Stop",
+   "clean": "Don't Stop",
+   "split": [
+    "Don't Stop",
+    ""
+   ],
+   "norm": "dontstop"
+  },
+  {
+   "in": "A$AP Rocky - Everyday ft. Rod Stewart, Miguel",
+   "clean": "A$AP Rocky - Everyday ft. Rod Stewart, Miguel",
+   "split": [
+    "Everyday",
+    "A$AP Rocky ft. Rod Stewart, Miguel"
+   ],
+   "norm": "aaprockyftrodstewartmigueleveryday"
+  },
+  {
+   "in": "Artist - Song (feat. Guest)",
+   "clean": "Artist - Song (feat. Guest)",
+   "split": [
+    "Song",
+    "Artist feat. Guest"
+   ],
+   "norm": "artistfeatguestsong"
+  },
+  {
+   "in": "Artist - Song [featuring Guest]",
+   "clean": "Artist - Song [featuring Guest]",
+   "split": [
+    "Song",
+    "Artist featuring Guest"
+   ],
+   "norm": "artistfeaturingguestsong"
+  },
+  {
+   "in": "Artist - Everyday FT. Rod",
+   "clean": "Artist - Everyday FT. Rod",
+   "split": [
+    "Everyday",
+    "Artist ft. Rod"
+   ],
+   "norm": "artistftrodeveryday"
+  },
+  {
+   "in": "SC1234-05 - Artist - Title",
+   "clean": "Sc1234-05 - Artist - Title",
+   "split": [
+    "Title",
+    "Artist"
+   ],
+   "norm": "artisttitle"
+  },
+  {
+   "in": "Solo",
+   "clean": "Solo",
+   "split": [
+    "Solo",
+    ""
+   ],
+   "norm": "solo"
+  },
+  {
+   "in": "Artist - Gift. Song",
+   "clean": "Artist - Gift. Song",
+   "split": [
+    "Gift. Song",
+    "Artist"
+   ],
+   "norm": "artistgiftsong"
+  },
+  {
+   "in": "Band - Left ft. Right",
+   "clean": "Band - Left ft. Right",
+   "split": [
+    "Left",
+    "Band ft. Right"
+   ],
+   "norm": "bandftrightleft"
+  },
+  {
+   "in": "BEYONCÉ - HALO (Lyrics)",
+   "clean": "Beyoncé - Halo",
+   "split": [
+    "HALO (Lyrics)",
+    "BEYONCÉ"
+   ],
+   "norm": "beyoncéhalo"
+  },
+  {
+   "in": "Sigur Rós - Hoppípolla",
+   "clean": "Sigur Rós - Hoppípolla",
+   "split": [
+    "Hoppípolla",
+    "Sigur Rós"
+   ],
+   "norm": "sigurróshoppípolla"
+  },
+  {
+   "in": "Café Tacvba – Eres",
+   "clean": "Café Tacvba - Eres",
+   "split": [
+    "Café Tacvba – Eres",
+    ""
+   ],
+   "norm": "cafétacvbaeres"
+  },
+  {
+   "in": "Moderatto - ¡QUE TE VAYA BIEN!",
+   "clean": "Moderatto - ¡Que Te Vaya Bien!",
+   "split": [
+    "¡QUE TE VAYA BIEN!",
+    "Moderatto"
+   ],
+   "norm": "moderattoquetevayabien"
+  },
+  {
+   "in": "宇多田ヒカル - First Love",
+   "clean": "宇多田ヒカル - First Love",
+   "split": [
+    "First Love",
+    "宇多田ヒカル"
+   ],
+   "norm": "宇多田ヒカルfirstlove"
+  },
+  {
+   "in": "Mötley Crüe - DR. FEELGOOD",
+   "clean": "Mötley Crüe - Dr. Feelgood",
+   "split": [
+    "DR. FEELGOOD",
+    "Mötley Crüe"
+   ],
+   "norm": "mötleycrüedrfeelgood"
+  },
+  {
+   "in": "Ben E. King - Stand By Me (HD)",
+   "clean": "Ben E. King - Stand By Me",
+   "split": [
+    "Stand By Me (HD)",
+    "Ben E. King"
+   ],
+   "norm": "benekingstandbyme"
+  },
+  {
+   "in": "ABBA - SOS",
+   "clean": "Abba - SOS",
+   "split": [
+    "SOS",
+    "ABBA"
+   ],
+   "norm": "abbasos"
+  },
+  {
+   "in": "AC/DC - T.N.T.",
+   "clean": "Acdc - T.N.T.",
+   "split": [
+    "T.N.T.",
+    "AC/DC"
+   ],
+   "norm": "acdctnt"
+  },
+  {
+   "in": "Daft Punk - Get Lucky (feat. Pharrell Williams) [Official Audio]",
+   "clean": "Daft Punk - Get Lucky (feat. Pharrell Williams)",
+   "split": [
+    "Get Lucky",
+    "Daft Punk feat. Pharrell Williams) [Official Audio"
+   ],
+   "norm": "daftpunkfeatpharrellwilliamsofficialaudiogetlucky"
+  },
+  {
+   "in": "  spaced   out  -   name  ",
+   "clean": "spaced out - name",
+   "split": [
+    "name",
+    "spaced out"
+   ],
+   "norm": "spacedoutname"
+  },
+  {
+   "in": "Ne-Yo - So Sick",
+   "clean": "Ne-Yo - So Sick",
+   "split": [
+    "So Sick",
+    "Ne-Yo"
+   ],
+   "norm": "neyososick"
+  },
+  {
+   "in": "Jay-Z - 99 Problems",
+   "clean": "Jay-Z - 99 Problems",
+   "split": [
+    "99 Problems",
+    "Jay-Z"
+   ],
+   "norm": "jayz99problems"
+  },
+  {
+   "in": "Nirvana - Smells Like Teen Spirit (Official Music Video)",
+   "clean": "Nirvana - Smells Like Teen Spirit",
+   "split": [
+    "Smells Like Teen Spirit (Official Music Video)",
+    "Nirvana"
+   ],
+   "norm": "nirvanasmellsliketeenspirit"
+  },
+  {
+   "in": "Café - Combińed",
+   "clean": "Café - Combińed",
+   "split": [
+    "Combińed",
+    "Café"
+   ],
+   "norm": "cafecombined"
+  },
+  {
+   "in": "Song (Karaoke Version)",
+   "clean": "Song",
+   "split": [
+    "Song (Karaoke Version)",
+    ""
+   ],
+   "norm": "song"
+  },
+  {
+   "in": "Artist - Song (Live at Wembley)",
+   "clean": "Artist - Song (Live at Wembley)",
+   "split": [
+    "Song (Live at Wembley)",
+    "Artist"
+   ],
+   "norm": "artistsong"
+  },
+  {
+   "in": "they're - O'NEIL'S PUB",
+   "clean": "they're - O'Neil'S Pub",
+   "split": [
+    "O'NEIL'S PUB",
+    "they're"
+   ],
+   "norm": "theyreoneilspub"
+  },
+  {
+   "in": "x_y_z",
+   "clean": "x y z",
+   "split": [
+    "x y z",
+    ""
+   ],
+   "norm": "xyz"
+  },
+  {
+   "in": "01 - Track",
+   "clean": "01 - Track",
+   "split": [
+    "Track",
+    "01"
+   ],
+   "norm": "01track"
+  },
+  {
+   "in": "Artist «Titolo»",
+   "clean": "Artist - Titolo",
+   "split": [
+    "Artist «Titolo»",
+    ""
+   ],
+   "norm": "artisttitolo"
+  },
+  {
+   "in": "DJ ft. MC - Track",
+   "clean": "DJ ft. MC - Track",
+   "split": [
+    "Track",
+    "DJ ft. MC"
+   ],
+   "norm": "djftmctrack"
+  },
+  {
+   "in": "ÉDITH PIAF - LA VIE EN ROSE",
+   "clean": "Édith Piaf - La Vie En Rose",
+   "split": [
+    "LA VIE EN ROSE",
+    "ÉDITH PIAF"
+   ],
+   "norm": "édithpiaflavieenrose"
+  },
+  {
+   "in": "ß-STRASSE - STRAẞE",
+   "clean": "ß-STRASSE - Straße",
+   "split": [
+    "STRAẞE",
+    "ß-STRASSE"
+   ],
+   "norm": "ßstrassestraße"
+  },
+  {
+   "in": "İSTANBUL - ŞARKI",
+   "clean": "İstanbul - Şarki",
+   "split": [
+    "ŞARKI",
+    "İSTANBUL"
+   ],
+   "norm": "istanbulşarki"
+  },
+  {
+   "title": "Waterloo (Live)",
+   "artist": "ABBA",
+   "norm": "abbawaterloo"
+  },
+  {
+   "title": "Ég [x] á",
+   "artist": "Sigur Rós",
+   "norm": "sigurróségá"
+  },
+  {
+   "title": "",
+   "artist": "",
+   "norm": ""
+  },
+  {
+   "title": "a_b-c",
+   "artist": "d.e",
+   "norm": "dea_bc"
+  }
+ ],
+ "scan": {
+  "files": [
+   "a/Abba - Waterloo.mp3",
+   "a/Abba - Waterloo.mp4",
+   "a/Abba - Waterloo.mid",
+   "a/Zed - Song.mp3",
+   "a/Zed - Song.cdg",
+   "a/Solo.mp3",
+   "a/orphan.cdg",
+   "a/notes.txt",
+   "a/.hidden.mp3",
+   "a/UPPER.MP3",
+   "a/lower.mp3",
+   "a/Émile - Été.ogg",
+   "a/_under - score.flac",
+   "a/zz/deep/Deep - One.mkv",
+   "a/Zed - Song.LRC",
+   "a/sub/Sub - Two.m4a",
+   "a/sub/Sub - Two.lrc",
+   "a/Sub - Three.KAR",
+   "a/x.",
+   "a/weird name ft. guest.opus",
+   "a/wrong.avi",
+   "b/Rico - Ang Kanta.mid",
+   "b/Rico - Ang Kanta (2).webm"
+  ],
+  "lrcs": {
+   "a/sub/Sub - Two.lrc": "[00:01.00]<00:01.00>Hi\n",
+   "a/Zed - Song.LRC": "[kk:suspect]\n[00:01.00]x\n"
+  },
+  "chorus": [
+   [
+    "a/pack/Band - Chart",
+    {
+     "song.ini": "[song]\nname = Chart Name\nartist = Chart Band\n",
+     "song.ogg": "x",
+     "notes.chart": "x"
+    }
+   ],
+   [
+    "a/pack/Other - Pack",
+    {
+     "SONG.INI": "[song]\n",
+     "inner.mp3": "x"
+    }
+   ]
+  ],
+  "count": 18,
+  "rows": [
+   {
+    "number": 1000,
+    "path": "@/a/.hidden.mp3",
+    "root": "@/a",
+    "kind": "audio",
+    "title": ".hidden",
+    "artist": "",
+    "lang": "en",
+    "country": "US",
+    "nkey": "hidden",
+    "prio": 5,
+    "lyrics": "none"
+   },
+   {
+    "number": 1001,
+    "path": "@/a/Abba - Waterloo.mid",
+    "root": "@/a",
+    "kind": "midi",
+    "title": "Waterloo",
+    "artist": "Abba",
+    "lang": "en",
+    "country": "US",
+    "nkey": "abbawaterloo",
+    "prio": 4,
+    "lyrics": "embedded"
+   },
+   {
+    "number": 1002,
+    "path": "@/a/Abba - Waterloo.mp3",
+    "root": "@/a",
+    "kind": "audio",
+    "title": "Waterloo",
+    "artist": "Abba",
+    "lang": "en",
+    "country": "US",
+    "nkey": "abbawaterloo",
+    "prio": 5,
+    "lyrics": "none"
+   },
+   {
+    "number": 1003,
+    "path": "@/a/Abba - Waterloo.mp4",
+    "root": "@/a",
+    "kind": "video",
+    "title": "Waterloo",
+    "artist": "Abba",
+    "lang": "en",
+    "country": "US",
+    "nkey": "abbawaterloo",
+    "prio": 1,
+    "lyrics": "none"
+   },
+   {
+    "number": 1004,
+    "path": "@/a/Solo.mp3",
+    "root": "@/a",
+    "kind": "audio",
+    "title": "Solo",
+    "artist": "",
+    "lang": "en",
+    "country": "US",
+    "nkey": "solo",
+    "prio": 5,
+    "lyrics": "none"
+   },
+   {
+    "number": 1005,
+    "path": "@/a/Sub - Three.KAR",
+    "root": "@/a",
+    "kind": "midi",
+    "title": "Three",
+    "artist": "Sub",
+    "lang": "en",
+    "country": "US",
+    "nkey": "subthree",
+    "prio": 4,
+    "lyrics": "embedded"
+   },
+   {
+    "number": 1006,
+    "path": "@/a/UPPER.MP3",
+    "root": "@/a",
+    "kind": "audio",
+    "title": "UPPER",
+    "artist": "",
+    "lang": "en",
+    "country": "US",
+    "nkey": "upper",
+    "prio": 5,
+    "lyrics": "none"
+   },
+   {
+    "number": 1007,
+    "path": "@/a/Zed - Song.cdg",
+    "root": "@/a",
+    "kind": "cdg",
+    "title": "Song",
+    "artist": "Zed",
+    "lang": "en",
+    "country": "US",
+    "nkey": "zedsong",
+    "prio": 2,
+    "lyrics": "cdg"
+   },
+   {
+    "number": 1008,
+    "path": "@/a/_under - score.flac",
+    "root": "@/a",
+    "kind": "audio",
+    "title": "score",
+    "artist": "under",
+    "lang": "en",
+    "country": "US",
+    "nkey": "underscore",
+    "prio": 5,
+    "lyrics": "none"
+   },
+   {
+    "number": 1009,
+    "path": "@/a/lower.mp3",
+    "root": "@/a",
+    "kind": "audio",
+    "title": "lower",
+    "artist": "",
+    "lang": "en",
+    "country": "US",
+    "nkey": "lower",
+    "prio": 5,
+    "lyrics": "none"
+   },
+   {
+    "number": 1010,
+    "path": "@/a/weird name ft. guest.opus",
+    "root": "@/a",
+    "kind": "audio",
+    "title": "weird name ft. guest",
+    "artist": "",
+    "lang": "en",
+    "country": "US",
+    "nkey": "weirdnameftguest",
+    "prio": 5,
+    "lyrics": "none"
+   },
+   {
+    "number": 1011,
+    "path": "@/a/Émile - Été.ogg",
+    "root": "@/a",
+    "kind": "audio",
+    "title": "Été",
+    "artist": "Émile",
+    "lang": "en",
+    "country": "US",
+    "nkey": "émileété",
+    "prio": 5,
+    "lyrics": "none"
+   },
+   {
+    "number": 1012,
+    "path": "@/a/pack/Band - Chart",
+    "root": "@/a",
+    "kind": "chorus",
+    "title": "Chart Name",
+    "artist": "Chart Band",
+    "lang": "en",
+    "country": "US",
+    "nkey": "chartbandchartname",
+    "prio": 3,
+    "lyrics": "embedded"
+   },
+   {
+    "number": 1013,
+    "path": "@/a/pack/Other - Pack",
+    "root": "@/a",
+    "kind": "chorus",
+    "title": "Pack",
+    "artist": "Other",
+    "lang": "en",
+    "country": "US",
+    "nkey": "otherpack",
+    "prio": 3,
+    "lyrics": "none"
+   },
+   {
+    "number": 1014,
+    "path": "@/a/sub/Sub - Two.m4a",
+    "root": "@/a",
+    "kind": "audio",
+    "title": "Two",
+    "artist": "Sub",
+    "lang": "en",
+    "country": "US",
+    "nkey": "subtwo",
+    "prio": 5,
+    "lyrics": "word"
+   },
+   {
+    "number": 1015,
+    "path": "@/a/zz/deep/Deep - One.mkv",
+    "root": "@/a",
+    "kind": "video",
+    "title": "One",
+    "artist": "Deep",
+    "lang": "en",
+    "country": "US",
+    "nkey": "deepone",
+    "prio": 1,
+    "lyrics": "none"
+   },
+   {
+    "number": 50000,
+    "path": "@/b/Rico - Ang Kanta (2).webm",
+    "root": "@/b/",
+    "kind": "video",
+    "title": "Ang Kanta (2)",
+    "artist": "Rico",
+    "lang": "tl",
+    "country": "PH",
+    "nkey": "ricoangkanta",
+    "prio": 1,
+    "lyrics": "none"
+   },
+   {
+    "number": 50001,
+    "path": "@/b/Rico - Ang Kanta.mid",
+    "root": "@/b/",
+    "kind": "midi",
+    "title": "Ang Kanta",
+    "artist": "Rico",
+    "lang": "tl",
+    "country": "PH",
+    "nkey": "ricoangkanta",
+    "prio": 4,
+    "lyrics": "embedded"
+   }
+  ]
+ }
+}

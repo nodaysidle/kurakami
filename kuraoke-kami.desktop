@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Kuraoke Kami
-Comment=Offline home karaoke machine
-Exec=kuraoke-kami
-Icon=kuraoke-kami
-Terminal=false
-StartupWMClass=chrome-kuraoke-kami.localhost__-Default
-Categories=AudioVideo;Audio;Player;

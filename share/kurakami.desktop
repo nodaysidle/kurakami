@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Kurakami
+Comment=One line on what it does
+Exec=kurakami %f
+Icon=kurakami
+Terminal=false
+Categories=Utility;
+StartupWMClass=kurakami
