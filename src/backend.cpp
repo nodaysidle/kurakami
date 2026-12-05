@@ -207,6 +207,14 @@ void Backend::removeFolder(const QString &path) {
     startScan(false);
 }
 
+QString Backend::displayPath(const QString &path) const {
+    const QString full = Paths::expandUser(path);
+    const QString home = QDir::homePath();
+    if (full == home)
+        return "~";
+    return full.startsWith(home + "/") ? "~" + full.mid(home.size()) : full;
+}
+
 int Backend::nextStart() const {
     // The next ten thousand past every folder's start, like the web app did.
     qint64 top = 0;

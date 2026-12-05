@@ -81,6 +81,8 @@ public:
     Q_INVOKABLE void removeFolder(const QString &path);
     // The start number a new folder gets: past every existing folder's songs.
     Q_INVOKABLE int nextStart() const;
+    // A path for people: the home folder as ~.
+    Q_INVOKABLE QString displayPath(const QString &path) const;
     Q_INVOKABLE void rescan();
     // Numbers every song again from each folder's start (asks the user first).
     Q_INVOKABLE void rebuild();

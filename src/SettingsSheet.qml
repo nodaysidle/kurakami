@@ -137,7 +137,7 @@ Drawer {
                             Label {
                                 Layout.fillWidth: true
                                 elide: Text.ElideMiddle
-                                text: folder.modelData.path
+                                text: backend.displayPath(folder.modelData.path)
                                 font.pixelSize: 15
                             }
                             Label {
@@ -290,7 +290,7 @@ Drawer {
                 }
                 Note {
                     visible: backend.inbox.dest !== undefined
-                    text: qsTr("Imported songs are moved into %1").arg(backend.inbox.dest || "")
+                    text: qsTr("Imported songs are moved into %1").arg(backend.displayPath(backend.inbox.dest || ""))
                 }
                 Repeater {
                     model: backend.inbox.groups || []

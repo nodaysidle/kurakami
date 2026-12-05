@@ -131,6 +131,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     visible: idle.found
                     status: idle.preview.lyrics || ""
+                    size: Math.max(14, idle.unit * 1.2)
                 }
                 Label {
                     Layout.fillWidth: true

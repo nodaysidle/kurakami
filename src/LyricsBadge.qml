@@ -8,6 +8,7 @@ Rectangle {
 
     property string status: ""
     property bool compact: false
+    property real size: 14 // text size; the idle preview grows it with the screen
 
     readonly property var info: ({
         word: { color: theme.colors.green || theme.accent, text: qsTr("Word-timed lyrics") },
@@ -17,8 +18,8 @@ Rectangle {
     })[status] || ({ color: "transparent", text: "" })
 
     visible: status !== "" && info.text !== ""
-    implicitWidth: compact ? 10 : label.implicitWidth + 20
-    implicitHeight: compact ? 10 : label.implicitHeight + 8
+    implicitWidth: compact ? 10 : label.implicitWidth + size * 1.4
+    implicitHeight: compact ? 10 : label.implicitHeight + size * 0.6
     radius: compact ? 5 : height / 2
     color: compact ? info.color : "transparent"
     border.width: compact ? 0 : 1
@@ -30,7 +31,7 @@ Rectangle {
         visible: !badge.compact
         text: badge.info.text
         color: badge.info.color
-        font.pixelSize: 14
+        font.pixelSize: badge.size
     }
     HoverHandler { id: hover }
     ToolTip.visible: badge.compact && hover.hovered

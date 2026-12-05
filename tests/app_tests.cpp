@@ -189,6 +189,18 @@ private slots:
         qmlRegisterUncreatableType<SongList>("Kurakami", 1, 0, "SongList", "");
     }
 
+    void pathsUnderHomeShowAsTilde() {
+        QTemporaryDir dir;
+        Backend backend(dir.path() + "/language");
+        const QString home = QDir::homePath();
+        QCOMPARE(backend.displayPath(home + "/Music/Karaoke"), QString("~/Music/Karaoke"));
+        QCOMPARE(backend.displayPath("~/Music"), QString("~/Music"));
+        QCOMPARE(backend.displayPath(home), QString("~"));
+        QCOMPARE(backend.displayPath(home + "x/songs"), home + "x/songs"); // a sibling of home, not inside it
+        QCOMPARE(backend.displayPath("/srv/songs"), QString("/srv/songs"));
+        QCOMPARE(backend.displayPath(""), QString());
+    }
+
     void backendWritesTheLanguageAndKeepsTheTokenOut() {
         QTemporaryDir dir;
         Backend backend(dir.path() + "/language");
