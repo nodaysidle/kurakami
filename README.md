@@ -18,7 +18,7 @@
   </p>
 </div>
 
-<p align="center"><img src="docs/screenshots/lyrics.png" alt="Lyrics filling word by word in the accent colour, with the next line below and the progress strip at the bottom"></p>
+<p align="center"><img src="docs/screenshots/lyrics.png" alt="Lyrics filling word by word in the accent colour, with the next line below and the progress strip at the bottom (song words blurred in this screenshot)"></p>
 
 Linux only, shaped around Omarchy and Hyprland. A small Python server (standard library, no pip) plays the audio with
 `mpv`, renders MIDI with `fluidsynth` and mixes stems with `ffmpeg`. The screen is one Chromium app window that tiles like
@@ -53,7 +53,7 @@ Download songs → Settings → Import (or `karaokeimp`, or just drop files in a
     <td align="center"><img src="docs/screenshots/find-lyrics.png" alt="Find lyrics dialog with artist, title, Search and Time with speech recognition"><br><sub>Find lyrics (<code>L</code>) and speech-recognition timing</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/sync.png" alt="Tap-to-sync: line 1 of 47 large in the accent colour, the next line under it, keys to choose a line"><br><sub>Tap-to-sync (<code>T</code>)</sub></td>
+    <td align="center"><img src="docs/screenshots/sync.png" alt="Tap-to-sync: line 1 of 47 large in the accent colour, the next line under it, keys to choose a line (song words blurred)"><br><sub>Tap-to-sync (<code>T</code>)</sub></td>
     <td align="center"><img src="docs/screenshots/settings.png" alt="Settings panel: General, Library with the song folder, Import"><br><sub>Settings (<code>S</code>): library, import, diagnostics</sub></td>
   </tr>
 </table>
@@ -249,13 +249,14 @@ tests/          test_core.py  test_pipeline.py  test_align.py  test_lyricpage.js
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 63 tests: parsers, numbering, renames, lyrics status, offsets, lrclib, importer, mixer graph
+python3 -m unittest discover -s tests -v   # 78 tests: parsers, numbering, renames, lyrics status, offsets, lrclib, importer, mixer graph, server, engine
 node tests/test_lyricpage.js               # which lyric lines are on screen
 ```
 
-No mpv, ffmpeg or network needed. Every release is also tried end-to-end: launched from **Apps → Kuraoke Kami**, a real
-download imported through **Settings → Import**, then reserved by number, sung, synced and closed. Verified on Arch /
-Omarchy with Hyprland 0.56.
+No mpv, ffmpeg or network needed. Every release is also tried end-to-end in a real app window, on a separate copy with its
+own settings, library and inbox and the sound muted: a real song file imported through **Settings → Import**, then
+reserved by number, sung, synced and closed (the server quits with the window). Verified on Arch / Omarchy with
+Hyprland 0.57.2.
 
 ## Privacy
 
