@@ -1,8 +1,22 @@
-# AGENTS.md: Kuraoke Kami
+# AGENTS.md: Kurakami
 
-Debugging starts with `bin/kuraoke-kami --doctor` (environment, song book, lyrics counts, recent errors; works with the app closed), then `bin/kuraoke-kami --logs`. Do not ask the user to reopen or reproduce first.
+The Omarchy-native Kuraoke Kami: C++17, Qt Quick, CMake, one binary (`kurakami`). `main` holds the older Python and web
+app; its data folders are the same (`~/.config/kuraoke-kami`, `~/.local/share/kuraoke-kami/library.db`), so the two share
+one song book.
 
-- Tests: `python3 -m unittest discover -s tests` and `node tests/test_lyricpage.js`. Keep the repo-root `package.json` (`"type": "commonjs"`): a `package.json` higher up (`~/dev/package.json`, `"type": "module"`) otherwise makes Node treat `tests/*.js` as ESM and `require` fails.
-- Never `pkill -f kuraoke` / `pkill mpv`, and never kill by process name: that also kills the user's running app. Check `ss -ltn | grep :8890` before every test; start test servers with `& echo $!` and kill exactly that PID (test ports 188xx, never 8890).
-- Reproduce on an isolated instance, never on the user's: skill `kuraoke-debugging`.
-- Lyrics, offsets, importer, whisper: skill `kuraoke-lyrics-internals`.
+Debugging starts with `build/kurakami --doctor` (tools, SoundFont, speech recognition, song book, lyrics counts, recent
+errors; works with the app closed), then `build/kurakami --logs`. Do not ask the user to reopen or reproduce first.
+
+- Build and test: `bin/build`, `bin/test` (every QtTest suite, offscreen). Run a CLI command only after a build that
+  succeeded (`bin/build && build/kurakami --doctor`): an old binary ignores the arguments and opens the window.
+- Never kill by process name (`pkill kurakami`, `pkill mpv`, `pkill -f kuraoke`): that kills the user's own app and its
+  mpv. Kill only a PID you started.
+- Never run the app on the user's data: set `XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME XDG_STATE_HOME` to a temp dir
+  and `KURAOKE_MPV_OPTS=--ao=null`. Copy the real `config.json` and `library.db` there to test on the real library. Skill
+  `kurakami-debugging`.
+- Look at the window with `omarchy agent look app [--keys ...] [--theme ...] [--language ...] -- build/kurakami`, never by
+  launching it: a second instance hands over to the user's open window. `--keys` presses the window's Shortcuts by their
+  `sequence` text (`/`, not `slash`) and cannot type into a text field; the window test in `tests/app_tests.cpp` sends real
+  keys.
+- Lyrics, offsets, scanning, the importer, whisper: skill `kurakami-lyrics-internals`.
+- Every `qsTr` string needs an entry in `src/i18n/en.json` and `src/i18n/tl.json`; `app_tests` fails otherwise.

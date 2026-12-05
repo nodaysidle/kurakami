@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Word-timestamped transcript of one song, as JSON on stdout. Runs inside the speech-recognition venv
-(tools/setup_whisper.sh), never inside the app: the app stays standard-library only.
+(kurakami --setup-whisper), started by Kurakami as a separate process; the app never loads faster-whisper.
 
-    whisper-venv/bin/python tools/whisper_words.py SONG [LANG|auto] [MODEL]
+    ~/.local/share/kuraoke-kami/whisper/bin/python whisper_words.py SONG [LANG|auto] [MODEL]
 """
 import json
 import subprocess
