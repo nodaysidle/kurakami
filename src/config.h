@@ -1,6 +1,8 @@
 #pragma once
 
 #include <QJsonObject>
+#include <QList>
+#include <QPair>
 #include <QJsonValue>
 #include <QSet>
 #include <QString>
@@ -21,4 +23,7 @@ std::optional<QJsonValue> coerce(const QString &key, const QJsonValue &value, QS
 QJsonObject load();
 // Atomic (QSaveFile). False with a reason when it could not be written.
 bool save(const QJsonObject &cfg, QString *error = nullptr);
+// A scan renamed songs (old path, new path): their offsets in cfg (songs
+// without an .lrc keep theirs there) go with them. True when any moved.
+bool moveOffsets(QJsonObject &cfg, const QList<QPair<QString, QString>> &renamed);
 }

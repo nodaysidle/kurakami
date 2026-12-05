@@ -40,20 +40,6 @@ const QStringList Schema{
     "CREATE INDEX IF NOT EXISTS songs_root ON songs(root, number)",
 };
 
-// Python sorts strings by code point; UTF-16 order differs only between
-// surrogates and U+E000..U+FFFF, so shift those two ranges.
-bool pyLess(const QString &a, const QString &b) {
-    const int n = int(std::min(a.size(), b.size()));
-    for (int i = 0; i < n; ++i) {
-        char16_t x = a.at(i).unicode(), y = b.at(i).unicode();
-        if (x == y)
-            continue;
-        auto key = [](char16_t c) { return c >= 0xD800 ? (c >= 0xE000 ? c - 0x800 : c + 0x2000) : int(c); };
-        return key(x) < key(y);
-    }
-    return a.size() < b.size();
-}
-
 // Python's str.split(): runs of whitespace, ends trimmed.
 QStringList pySplit(const QString &s) {
     static const QRegularExpression ws("\\s+", QRegularExpression::UseUnicodePropertiesOption);
@@ -295,6 +281,30 @@ qint64 nextNumber(QSqlDatabase &db, const QString &root, qint64 start) {
 
 } // namespace
 
+// Python sorts strings by code point; UTF-16 order differs only between
+// surrogates and U+E000..U+FFFF, so shift those two ranges.
+bool pyLess(const QString &a, const QString &b) {
+    const int n = int(std::min(a.size(), b.size()));
+    for (int i = 0; i < n; ++i) {
+        char16_t x = a.at(i).unicode(), y = b.at(i).unicode();
+        if (x == y)
+            continue;
+        auto key = [](char16_t c) { return c >= 0xD800 ? (c >= 0xE000 ? c - 0x800 : c + 0x2000) : int(c); };
+        return key(x) < key(y);
+    }
+    return a.size() < b.size();
+}
+
+const QSet<QString> &audioExts() { return Audio; }
+const QSet<QString> &videoExts() { return Video; }
+const QSet<QString> &midiExts() { return Midi; }
+
+const QRegularExpression &trailJunk() {
+    static const QRegularExpression trail = re(
+        "\\s+(official\\s+(music\\s+)?(video|audio|visuali[sz]er|lyric\\s+video)|(lyrics?|lyric)\\s+video|video\\s+ufficiale|audio\\s+ufficiale|videoclip)\\s*$", true);
+    return trail;
+}
+
 // ================================================================ Db
 
 Db::Db() {
@@ -367,8 +377,7 @@ QString cleanStem(const QString &input) {
     static const QRegularExpression ytId = re("\\s*\\[[\\w-]{11}\\]$");
     static const QRegularExpression junk = re(
         "\\s*[\\(\\[][^\\)\\]]*\\b(official|video|audio|lyrics?|visuali[sz]er|hd|hq|4k|karaoke|sanremo|clip|mv)\\b[^\\)\\]]*[\\)\\]]", true);
-    static const QRegularExpression trail = re(
-        "\\s+(official\\s+(music\\s+)?(video|audio|visuali[sz]er|lyric\\s+video)|(lyrics?|lyric)\\s+video|video\\s+ufficiale|audio\\s+ufficiale|videoclip)\\s*$", true);
+    const QRegularExpression &trail = trailJunk();
     static const QRegularExpression topic = re("\\s*-\\s*Topic$");
     static const QRegularExpression dash = re("\\s+[–—|]\\s+");
     static const QRegularExpression quoted = re("^(.+?)\\s+['\"‘“«](.+)['\"’”»]$");

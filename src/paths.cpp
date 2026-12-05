@@ -22,4 +22,11 @@ QString configFile() { return configDir() + "/config.json"; }
 QString dbFile() { return dataDir() + "/library.db"; }
 QString logFile() { return stateDir() + "/kuraoke.log"; }
 QString languageFile() { return configDir() + "/language"; }
+QString expandUser(const QString &path) {
+    if (path == "~")
+        return QDir::homePath();
+    if (path.startsWith("~/"))
+        return QDir::homePath() + path.mid(1);
+    return path;
+}
 }

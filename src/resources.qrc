@@ -1,8 +1,26 @@
 <RCC>
     <qresource prefix="/">
         <file alias="Main.qml">Main.qml</file>
+        <file alias="StageView.qml">StageView.qml</file>
+        <file alias="IdleScreen.qml">IdleScreen.qml</file>
+        <file alias="LyricLine.qml">LyricLine.qml</file>
+        <file alias="LyricsBadge.qml">LyricsBadge.qml</file>
+        <file alias="StageBar.qml">StageBar.qml</file>
+        <file alias="SongBookSheet.qml">SongBookSheet.qml</file>
+        <file alias="QueueSheet.qml">QueueSheet.qml</file>
+        <file alias="SettingsSheet.qml">SettingsSheet.qml</file>
+        <file alias="LyricsDialog.qml">LyricsDialog.qml</file>
+        <file alias="HelpDialog.qml">HelpDialog.qml</file>
+        <file alias="ConfirmDialog.qml">ConfirmDialog.qml</file>
+        <file alias="format.js">format.js</file>
+        <file alias="icons/restart.svg">icons/restart.svg</file>
+        <file alias="icons/pause.svg">icons/pause.svg</file>
+        <file alias="icons/play.svg">icons/play.svg</file>
+        <file alias="icons/next.svg">icons/next.svg</file>
+        <file alias="icons/top.svg">icons/top.svg</file>
+        <file alias="icons/x.svg">icons/x.svg</file>
         <file alias="kurakami.svg">../share/kurakami.svg</file>
         <file alias="i18n/en.json">i18n/en.json</file>
-        <file alias="i18n/da.json">i18n/da.json</file>
+        <file alias="i18n/tl.json">i18n/tl.json</file>
     </qresource>
 </RCC>

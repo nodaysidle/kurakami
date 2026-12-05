@@ -133,4 +133,17 @@ bool save(const QJsonObject &cfg, QString *error) {
     return true;
 }
 
+bool moveOffsets(QJsonObject &cfg, const QList<QPair<QString, QString>> &renamed) {
+    QJsonObject offsets = cfg.value("offsets").toObject();
+    bool moved = false;
+    for (const auto &[from, to] : renamed)
+        if (offsets.contains(from)) {
+            offsets.insert(to, offsets.take(from));
+            moved = true;
+        }
+    if (moved)
+        cfg.insert("offsets", offsets);
+    return moved;
+}
+
 } // namespace Config

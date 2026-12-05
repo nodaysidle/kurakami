@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(kurakami LANGUAGES CXX)
+project(kurakami VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -20,9 +20,13 @@ target_include_directories(kurakami_core PUBLIC src)
 target_link_libraries(kurakami_core PUBLIC
   Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Sql Qt6::Multimedia)
 target_compile_options(kurakami_core PUBLIC -Wall -Wextra)
+# The lrclib user agent, and where the speech-recognition scripts are found
+# when running from the build tree.
+target_compile_definitions(kurakami_core PRIVATE KURAKAMI_VERSION="${PROJECT_VERSION}" KURAKAMI_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 
 add_executable(kurakami src/main.cpp src/resources.qrc)
 target_link_libraries(kurakami PRIVATE kurakami_core)
+target_compile_definitions(kurakami PRIVATE KURAKAMI_VERSION="${PROJECT_VERSION}")
 
 # One test program per tests/*_tests.cpp; they load the real Main.qml, so
 # they carry the resources too.

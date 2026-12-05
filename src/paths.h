@@ -15,4 +15,6 @@ QString configFile();   // configDir()/config.json
 QString dbFile();       // dataDir()/library.db
 QString logFile();      // stateDir()/kuraoke.log
 QString languageFile(); // configDir()/language: the in-app language the Translator follows
+// "~" and "~/x" -> the home folder (Python's expanduser); anything else unchanged.
+QString expandUser(const QString &path);
 }

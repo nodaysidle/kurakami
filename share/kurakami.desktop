@@ -1,9 +1,15 @@
 [Desktop Entry]
 Type=Application
 Name=Kurakami
-Comment=One line on what it does
-Exec=kurakami %f
+GenericName=Karaoke
+GenericName[fil]=Karaoke
+GenericName[tl]=Karaoke
+Comment=Offline home karaoke: type a song's number and sing along
+Comment[fil]=Karaoke sa bahay kahit walang internet: i-type ang numero ng kanta at sumabay sa pagkanta
+Comment[tl]=Karaoke sa bahay kahit walang internet: i-type ang numero ng kanta at sumabay sa pagkanta
+Keywords=sing;songs;lyrics;videoke;cdg;midi;
+Exec=kurakami
 Icon=kurakami
 Terminal=false
-Categories=Utility;
+Categories=AudioVideo;Audio;Player;
 StartupWMClass=kurakami

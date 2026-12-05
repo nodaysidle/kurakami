@@ -15,6 +15,7 @@
 
 #include "library.h"
 #include "paths.h"
+#include "proc.h"
 
 namespace {
 
@@ -44,26 +45,21 @@ double mtime(const QString &path) {
 
 // Runs a tool to the end; throws with its last line of errors when it fails.
 void run(const QStringList &args) {
-    QProcess p;
-    p.setStandardOutputFile(QProcess::nullDevice());
-    p.start(args.first(), args.mid(1));
-    if (!p.waitForStarted())
+    const Proc::Result r = Proc::run(args, -1, false);
+    if (!r.started)
         fail(args.first() + " is not installed");
-    p.waitForFinished(-1);
-    if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
-        const QStringList lines = QString::fromUtf8(p.readAllStandardError()).trimmed().split('\n');
-        const QString last = lines.last().trimmed();
-        fail(QString("%1 failed: %2").arg(args.first(), last.isEmpty() ? QString::number(p.exitCode()) : last));
+    if (!r.ok()) {
+        const QString last = r.lastError();
+        fail(QString("%1 failed: %2").arg(args.first(), last.isEmpty() ? QString::number(r.code) : last));
     }
 }
 
 int audioStreams(const QString &path) {
-    QProcess p;
-    p.start("ffprobe", {"-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", path});
-    if (!p.waitForStarted())
+    const Proc::Result r = Proc::run({"ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+                                      "-of", "csv=p=0", path});
+    if (!r.started)
         return 1;
-    p.waitForFinished(-1);
-    return int(QString::fromUtf8(p.readAllStandardOutput()).split(QRegularExpression("\\s+"), Qt::SkipEmptyParts).size());
+    return int(QString::fromUtf8(r.out).split(QRegularExpression("\\s+"), Qt::SkipEmptyParts).size());
 }
 
 using Groups = QList<QPair<QString, QStringList>>; // name -> files, base first

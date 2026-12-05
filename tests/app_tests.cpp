@@ -14,6 +14,10 @@
 #include <QtTest>
 
 #include "backend.h"
+#include "cdgview.h"
+#include "engine.h"
+#include "songlist.h"
+#include "videosync.h"
 #include "theme.h"
 #include "translator.h"
 
@@ -22,6 +26,12 @@ namespace {
 bool write(const QString &path, const QByteArray &contents) {
     QFile file(path);
     return file.open(QIODevice::WriteOnly) && file.write(contents) == contents.size();
+}
+
+// QTest::keyClicks takes only widgets: the same, one key at a time, for a window.
+void typeText(QWindow *window, const QString &text) {
+    for (const QChar c : text)
+        QTest::keyClick(window, c.toLatin1());
 }
 
 int lines(const QString &path) {
@@ -167,12 +177,29 @@ class AppTests : public QObject {
     Q_OBJECT
 
 private slots:
-    void initTestCase() { QQuickStyle::setStyle("Material"); }
+    void initTestCase() {
+        QQuickStyle::setStyle("Material");
+        // The tests' own config, song book and cache: never the user's.
+        QVERIFY(m_home.isValid());
+        for (const char *name : {"XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"})
+            qputenv(name, (m_home.path() + "/" + name).toUtf8());
+        qmlRegisterType<VideoSync>("Kurakami", 1, 0, "VideoSync");
+        qmlRegisterType<CdgView>("Kurakami", 1, 0, "CdgView");
+        qmlRegisterUncreatableType<Engine>("Kurakami", 1, 0, "Engine", "");
+        qmlRegisterUncreatableType<SongList>("Kurakami", 1, 0, "SongList", "");
+    }
 
-    void primaryActionCounts() {
-        Backend backend;
-        backend.primaryAction();
-        QCOMPARE(backend.count(), 1);
+    void backendWritesTheLanguageAndKeepsTheTokenOut() {
+        QTemporaryDir dir;
+        Backend backend(dir.path() + "/language");
+        QCOMPARE(backend.setConfig("lang", "tl"), QString());
+        QFile file(dir.path() + "/language");
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll().trimmed(), QByteArray("tl"));
+        QCOMPARE(backend.lang(), QString("tl"));
+        QVERIFY(!backend.setConfig("intro", "lots").isEmpty()); // not a number
+        QVERIFY(!backend.config().contains("token"));
+        QCOMPARE(backend.setConfig("lang", "en"), QString());
     }
 
     void themeFallsBack() {
@@ -363,12 +390,20 @@ private slots:
     }
 
     void windowLoadsAndAnswersTheKeyboard() {
-        // A temp language and theme, so the test never depends on the desktop's.
+        // A temp language, theme and song folder, so the test never depends
+        // on the desktop's or the user's.
         QTemporaryDir dir;
+        const QString songs = dir.path() + "/songs";
+        QVERIFY(QDir().mkpath(songs));
+        QVERIFY(write(songs + "/Neon Harbor - Paper Lanterns.mp3", "not really audio"));
+        QVERIFY(write(songs + "/Juno Park - Northbound.mp3", "not really audio"));
+        QVERIFY(write(songs + "/Juno Park - Northbound.lrc", "[00:01.00]Hold the light\n[00:03.00]a little longer\n"));
         Translator translator(dir.path() + "/language");
         QCoreApplication::installTranslator(&translator);
         Theme theme(dir.path());
-        Backend backend;
+        Backend backend(dir.path() + "/language");
+        QCOMPARE(backend.addFolder(songs, 10000, "en", ""), QString());
+        QTRY_COMPARE(backend.book()->rowCount(), 2);
 
         QQmlApplicationEngine engine;
         QStringList warnings;
@@ -379,6 +414,7 @@ private slots:
         engine.rootContext()->setContextProperty("translator", &translator);
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("backend", &backend);
+        engine.rootContext()->setContextProperty("engine", backend.engine());
         engine.load(QUrl("qrc:/Main.qml"));
         QVERIFY(!engine.rootObjects().isEmpty());
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
@@ -386,31 +422,68 @@ private slots:
         QVERIFY(QTest::qWaitForWindowExposed(window));
         window->requestActivate();
         QVERIFY(QTest::qWaitForWindowActive(window));
+        auto opened = [&](const char *name) { return window->findChild<QObject *>(name)->property("opened").toBool(); };
+        auto shown = [&](const char *name) { return window->findChild<QObject *>(name)->property("visible").toBool(); };
 
-        auto *count = item(window->contentItem(), "count");
-        QVERIFY(count);
-        QTest::keyClick(window, Qt::Key_Space);
-        QCOMPARE(count->property("text").toString(), QString("1 press"));
-        QTest::keyClick(window, Qt::Key_Space);
-        QCOMPARE(count->property("text").toString(), QString("2 presses"));
-        QCOMPARE(backend.count(), 2);
-
-        // The caption reads on the accent: black on the fallback yellow.
-        auto *button = item(window->contentItem(), "countButton");
-        QVERIFY(button);
-        QCOMPARE(button->property("contentItem").value<QQuickItem *>()->property("color").value<QColor>(),
-                 theme.accentForeground());
-
-        auto *help = window->findChild<QObject *>("help");
-        QTest::keyClick(window, '?');
-        QTRY_VERIFY(help->property("opened").toBool());
-        // A Material popup animates out: `opened` drops at once, `visible` after.
+        // Digits make a song number, its song shows, Backspace and Esc undo it.
+        auto *entry = item(window->contentItem(), "entry");
+        QVERIFY(entry);
+        typeText(window, "10001");
+        QCOMPARE(entry->property("text").toString(), QString("10001"));
+        QTRY_VERIFY(item(window->contentItem(), "preview")->findChild<QQuickItem *>() != nullptr);
+        QTest::keyClick(window, Qt::Key_Backspace);
+        QCOMPARE(entry->property("text").toString(), QString("1000"));
         QTest::keyClick(window, Qt::Key_Escape);
-        QTRY_VERIFY(!help->property("visible").toBool());
+        QCOMPARE(entry->property("text").toString(), QString());
+        QCOMPARE(item(window->contentItem(), "songCount")->property("text").toString(), QString("2 songs in the book"));
+
+        // Q is the queue, H the shortcuts; Esc closes each.
+        QTest::keyClick(window, Qt::Key_Q);
+        QTRY_VERIFY(opened("queue"));
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!shown("queue"));
+        QTest::keyClick(window, Qt::Key_H);
+        QTRY_VERIFY(opened("help"));
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!shown("help"));
+
+        // In Settings a text field gets every key: digits, N and Q are text,
+        // not a song number, the next song or the queue.
+        QTest::keyClick(window, Qt::Key_S);
+        QTRY_VERIFY(opened("settings"));
+        auto *folder = window->findChild<QQuickItem *>("folderPath");
+        QVERIFY(folder);
+        folder->forceActiveFocus();
+        typeText(window, "12NQ");
+        QCOMPARE(folder->property("text").toString(), QString("12NQ"));
+        QCOMPARE(entry->property("text").toString(), QString());
+        QVERIFY(!opened("queue"));
+        QCOMPARE(backend.engine()->phase(), QString("idle"));
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!shown("settings"));
+
+        // The song book opens on its search, which takes the letters.
+        QTest::keyClick(window, Qt::Key_Slash);
+        QTRY_VERIFY(opened("songBook"));
+        auto *search = window->findChild<QQuickItem *>("search");
+        QTRY_VERIFY(search->hasActiveFocus());
+        typeText(window, "north");
+        QCOMPARE(search->property("text").toString(), QString("north"));
+        QTRY_COMPARE(backend.songs()->rowCount(), 1);
+        // Enter in the search reserves the song it found; the book stays
+        // open for the next one, as on the web app.
+        QTest::keyClick(window, Qt::Key_Return);
+        QTRY_COMPARE(backend.engine()->song().value("title").toString(), QString("Northbound"));
+        QVERIFY(opened("songBook"));
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!shown("songBook"));
 
         QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
         QCoreApplication::removeTranslator(&translator);
     }
+
+private:
+    QTemporaryDir m_home;
 };
 
 QTEST_MAIN(AppTests)

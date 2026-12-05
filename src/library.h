@@ -3,6 +3,8 @@
 #include <QJsonObject>
 #include <QList>
 #include <QPair>
+#include <QRegularExpression>
+#include <QSet>
 #include <QSqlDatabase>
 #include <QString>
 #include <QStringList>
@@ -38,6 +40,15 @@ private:
 QString suffix(const QString &name);
 QString stem(const QString &name);
 QString fileName(const QString &path);
+// Python's string order (by code point), for listings that must come out in the Python app's order.
+bool pyLess(const QString &a, const QString &b);
+
+// The suffixes (lowercase, with the dot) of each kind the song book plays.
+const QSet<QString> &audioExts();
+const QSet<QString> &videoExts();
+const QSet<QString> &midiExts();
+// "Title Official Video" without brackets at the end of a name (cleanStem drops it).
+const QRegularExpression &trailJunk();
 
 // "artist title" lowercased, bracketed parts removed, only letters, digits and _ kept.
 QString norm(const QString &title, const QString &artist);
