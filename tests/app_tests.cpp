@@ -462,12 +462,14 @@ private slots:
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!shown("settings"));
 
-        // The song book opens on its search, which takes the letters.
+        // The song book opens on its search, which takes the letters at
+        // once: typed while the sheet still slides in, none is lost and none
+        // reaches the stage (N there would skip the song).
         QTest::keyClick(window, Qt::Key_Slash);
-        QTRY_VERIFY(opened("songBook"));
         auto *search = window->findChild<QQuickItem *>("search");
-        QTRY_VERIFY(search->hasActiveFocus());
+        QVERIFY(search->hasActiveFocus());
         typeText(window, "north");
+        QTRY_VERIFY(opened("songBook"));
         QCOMPARE(search->property("text").toString(), QString("north"));
         QTRY_COMPARE(backend.songs()->rowCount(), 1);
         // Enter in the search reserves the song it found; the book stays

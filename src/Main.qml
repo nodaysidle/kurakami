@@ -269,7 +269,7 @@ ApplicationWindow {
     SongBookSheet {
         id: songBook
         objectName: "songBook"
-        onOpened: win.pushLayer("book")
+        onAboutToShow: win.pushLayer("book")
         onClosed: win.popLayer("book")
         onReserve: (song, top) => win.reserveSong(song, top)
         onFindLyrics: song => win.openLyrics(song)
@@ -277,14 +277,14 @@ ApplicationWindow {
     QueueSheet {
         id: queueSheet
         objectName: "queue"
-        onOpened: win.pushLayer("queue")
+        onAboutToShow: win.pushLayer("queue")
         onClosed: win.popLayer("queue")
         onMessage: (text, undo) => win.flash(text, undo)
     }
     SettingsSheet {
         id: settingsSheet
         objectName: "settings"
-        onOpened: win.pushLayer("settings")
+        onAboutToShow: win.pushLayer("settings")
         onClosed: win.popLayer("settings")
         onMessage: text => win.flash(text)
         onConfirm: (title, text, yes, action) => confirmDialog.ask(title, text, yes, action)
@@ -292,20 +292,20 @@ ApplicationWindow {
     LyricsDialog {
         id: lyricsDialog
         objectName: "lyricsDialog"
-        onOpened: win.pushLayer("lyrics")
+        onAboutToShow: win.pushLayer("lyrics")
         onClosed: win.popLayer("lyrics")
         onMessage: text => win.flash(text)
     }
     HelpDialog {
         id: helpDialog
         objectName: "help"
-        onOpened: win.pushLayer("help")
+        onAboutToShow: win.pushLayer("help")
         onClosed: win.popLayer("help")
     }
     ConfirmDialog {
         id: confirmDialog
         objectName: "confirm"
-        onOpened: win.pushLayer("confirm")
+        onAboutToShow: win.pushLayer("confirm")
         onClosed: win.popLayer("confirm")
     }
 }

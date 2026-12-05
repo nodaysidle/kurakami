@@ -60,7 +60,8 @@ Drawer {
     }
     interactive: false
     closePolicy: Popup.CloseOnPressOutside
-    onOpened: {
+    // Before the slide-in, so letters typed right after / land in the search.
+    onAboutToShow: {
         backend.songs.reload()
         list.currentIndex = -1
         focusSearch()

@@ -103,7 +103,7 @@ Popup {
     focus: true
     padding: 24
     closePolicy: Popup.CloseOnPressOutside
-    onOpened: artist.forceActiveFocus()
+    onAboutToShow: artist.forceActiveFocus()
     background: Rectangle {
         color: theme.colors.lighter_background || theme.background
         border.color: theme.colors.selection || theme.accent

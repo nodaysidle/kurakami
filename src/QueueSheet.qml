@@ -159,7 +159,7 @@ Drawer {
         }
         Button {
             text: qsTr("Clear queue")
-            enabled: list.count > 0
+            visible: list.count > 0
             flat: true
             focusPolicy: Qt.TabFocus
             Material.roundedScale: theme.radius

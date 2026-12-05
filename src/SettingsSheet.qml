@@ -36,7 +36,7 @@ Drawer {
     }
     interactive: false
     closePolicy: Popup.CloseOnPressOutside
-    onOpened: page.forceActiveFocus()
+    onAboutToShow: page.forceActiveFocus()
     background: Rectangle { color: theme.colors.lighter_background || theme.background }
 
     component Heading: Label {
