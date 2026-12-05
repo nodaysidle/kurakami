@@ -63,6 +63,7 @@ Drawer {
             Layout.fillWidth: true
             Label {
                 Layout.fillWidth: true
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Settings")
                 font.pixelSize: 24
                 font.weight: Font.DemiBold
@@ -136,6 +137,7 @@ Drawer {
                             spacing: 0
                             Label {
                                 Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignLeft
                                 elide: Text.ElideMiddle
                                 text: backend.displayPath(folder.modelData.path)
                                 font.pixelSize: 15
@@ -236,6 +238,7 @@ Drawer {
                     Label {
                         objectName: "scanStatus"
                         Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         color: backend.scanError !== "" ? (theme.colors.red || theme.accent) : sheet.muted
                         text: backend.scanError !== "" ? qsTr("Scan failed: %1").arg(backend.scanError)
@@ -324,6 +327,7 @@ Drawer {
                 }
                 Label {
                     Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignLeft
                     visible: backend.importLog.length > 0
                     wrapMode: Text.Wrap
                     text: backend.importLog.join("\n")
@@ -355,6 +359,7 @@ Drawer {
                 Label {
                     objectName: "doctor"
                     Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignLeft
                     visible: text !== ""
                     wrapMode: Text.WrapAnywhere
                     text: backend.doctorReport

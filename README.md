@@ -21,7 +21,7 @@ The full walkthrough is the **[user guide](USERGUIDE.md)**.
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/idle.png" alt="Idle screen: song number 10006 typed, its title and artist under it, highlighted in the song book on the right"><br><sub>Type a number: the song shows and the book jumps to it</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/idle.png" alt="Idle screen: song number 10008 typed, its title and artist under it, highlighted in the song book on the right"><br><sub>Type a number: the song shows and the book jumps to it</sub></td>
     <td width="50%" align="center"><img src="docs/screenshots/intro.png" alt="Intro: song number, title, artist and a countdown"><br><sub>Intro with countdown</sub></td>
   </tr>
   <tr>

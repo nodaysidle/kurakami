@@ -120,6 +120,7 @@ Popup {
             Layout.fillWidth: true
             Label {
                 Layout.fillWidth: true
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Find lyrics")
                 font.pixelSize: 22
                 font.weight: Font.DemiBold
@@ -135,6 +136,7 @@ Popup {
         }
         Label {
             Layout.fillWidth: true
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: qsTr("No. %1").arg(dialog.song.number) + " · " + Format.songLine(dialog.song)
             color: dialog.muted
@@ -177,6 +179,7 @@ Popup {
         Label {
             objectName: "lyricsStatus"
             Layout.fillWidth: true
+            horizontalAlignment: Text.AlignLeft
             visible: text !== ""
             wrapMode: Text.Wrap
             text: dialog.statusText()
@@ -216,6 +219,7 @@ Popup {
                         spacing: 10
                         Label {
                             Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignLeft
                             elide: Text.ElideRight
                             text: Format.songLine(cand.modelData) + (cand.modelData.album ? "  ·  " + cand.modelData.album : "")
                             font.weight: Font.DemiBold
@@ -234,6 +238,7 @@ Popup {
                     }
                     Label {
                         Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         maximumLineCount: 2
                         wrapMode: Text.Wrap
@@ -262,6 +267,7 @@ Popup {
                 }
                 Label {
                     Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.Wrap
                     text: dialog.speechNote()
                     color: dialog.muted
@@ -290,6 +296,7 @@ Popup {
                 }
                 Label {
                     Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignLeft
                     visible: text !== ""
                     wrapMode: Text.Wrap
                     text: dialog.speechStatus()

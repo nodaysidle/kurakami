@@ -60,6 +60,7 @@ Drawer {
             Layout.fillWidth: true
             Label {
                 Layout.fillWidth: true
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Queue")
                 font.pixelSize: 24
                 font.weight: Font.DemiBold

@@ -79,6 +79,7 @@ Drawer {
             Layout.fillWidth: true
             Label {
                 Layout.fillWidth: true
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Song book")
                 font.pixelSize: 24
                 font.weight: Font.DemiBold
@@ -242,6 +243,7 @@ Drawer {
         }
         Label {
             Layout.fillWidth: true
+            horizontalAlignment: Text.AlignLeft
             wrapMode: Text.Wrap
             text: qsTr("↑↓ select · Enter add to queue · Shift+Enter sing next · L find lyrics")
             color: sheet.muted
