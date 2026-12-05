@@ -200,8 +200,9 @@ Optional, for timing lyrics from the audio: `tools/setup_whisper.sh`.
 commands `karaokeimp`, `karaokelrc` and `karaokedoctor`, and adds **Apps → Kuraoke Kami** to the Omarchy menu (once, in
 `~/.config/omarchy/extensions/omarchy-menu.jsonc`).
 
-Needs a Chromium-based browser for the app window (Omarchy default; Helium and Chromium work). `omarchy-launch-webapp` is
-used when present.
+Needs a Chromium-based browser to draw the app window: your default one when it is Helium, Chromium, Chrome, Brave, Edge
+or Vivaldi, else the first of those installed. The window is an app of its own: its own browser profile
+(`~/.local/share/kuraoke-kami/window`, no extensions), its own name and icon, and closing it quits Kuraoke Kami.
 
 **First run:** open **Apps → Kuraoke Kami**, press `S`, add a folder with a start number (e.g. `10000`) and press
 **Add folder & scan**. Type a song number and press Enter.

@@ -235,3 +235,47 @@ class EngineSmall(Isolated):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AppWindow(Isolated):
+    """The window is a browser app of its own: picked browser, its profile, its host name."""
+
+    def test_default_browser_used_when_chromium_family(self):
+        from kuraoke_kami import window
+        orig = (window._ask, window._exec_of)
+        try:
+            window._ask = lambda cmd: "helium.desktop" if cmd[0] == "omarchy-cmd-default-browser" else ""
+            window._exec_of = lambda desk: "/usr/bin/helium-browser"
+            self.assertEqual(window._default_browser(), "/usr/bin/helium-browser")
+            window._exec_of = lambda desk: "/usr/bin/brave-origin"   # first-run page first: never picked
+            self.assertIsNone(window._default_browser())
+            window._exec_of = lambda desk: "/usr/bin/firefox"
+            self.assertIsNone(window._default_browser())
+        finally:
+            window._ask, window._exec_of = orig
+
+    def test_window_args_use_own_profile_and_host(self):
+        from kuraoke_kami import window
+        a = window.args(18897)
+        self.assertIn(f"--user-data-dir={window.PROFILE}", a)
+        self.assertIn("--app=http://kuraoke-kami.localhost:18897/?display=1", a)
+        self.assertEqual(window.APP_ID, "chrome-kuraoke-kami.localhost__-Default")
+        desktop = (ROOT / "kuraoke-kami.desktop").read_text()
+        self.assertIn(f"StartupWMClass={window.APP_ID}", desktop)
+
+    def test_server_accepts_the_window_host_only(self):
+        import http.client
+        app, httpd = server.serve(dict(self.cfg, port=18897))
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            def status(host):
+                c = http.client.HTTPConnection("127.0.0.1", 18897, timeout=3)
+                c.request("GET", "/", headers={"Host": host})
+                r = c.getresponse(); r.read(); c.close()
+                return r.status
+            self.assertEqual(status("kuraoke-kami.localhost:18897"), 200)
+            self.assertEqual(status("127.0.0.1:18897"), 200)
+            self.assertEqual(status("evil.localhost:18897"), 403)
+            self.assertEqual(status("example.com"), 403)
+        finally:
+            httpd.shutdown(); httpd.server_close(); app.engine.mpv.close()

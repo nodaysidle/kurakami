@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import config, doctor, library, lrclib, whisper
+from . import config, doctor, library, lrclib, whisper, window
 from .engine import Engine, write_lrc
 from .log import log
 from .lyrics import lrc_set_offset
@@ -36,7 +36,7 @@ class App:
         self.scan = {"running": False, "count": 0, "error": "", "rev": 0, "importing": False, "log": []}
         self.httpd = None
         self.display_last = self.display_closing = 0.0   # the TV window polls with d=1; 0.0 = never seen
-        self.host_ok = {"localhost", "127.0.0.1", "::1", socket.gethostname().lower()}
+        self.host_ok = {"localhost", "127.0.0.1", "::1", socket.gethostname().lower(), window.HOST}
         self.hits = {}                                   # song id -> {dur, hits}: the last lyrics_search
         self.timing = {"running": False, "id": None, "error": "", "result": "", "share": 0.0, "status": ""}
         self._whisper = (False, 0.0)                     # (speech recognition installed?, when checked)

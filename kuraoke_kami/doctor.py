@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import config, library, log
+from . import config, library, log, window
 from .player import find_soundfont
 
 OK, BAD, WARN = "ok", "FAIL", "warn"
@@ -36,8 +36,8 @@ def checks(cfg, engine=None):
         add(OK, "SoundFont (MIDI)", find_soundfont(cfg))
     except RuntimeError as e:
         add(WARN, "SoundFont (MIDI)", str(e))
-    browser = shutil.which("omarchy-launch-webapp") or shutil.which("helium-browser") or shutil.which("chromium")
-    add(OK if browser else BAD, "app window launcher", browser or "need omarchy-launch-webapp or a Chromium-based browser")
+    browser = window.browser()
+    add(OK if browser else BAD, "app window browser", browser or "need a Chromium-based browser (Helium, Chromium, Chrome, Brave)")
     add(OK if shutil.which("hyprctl") else WARN, "hyprctl", "" if shutil.which("hyprctl") else "fullscreen / close need Hyprland")
     # audio
     pa = _first_line(["pactl", "info"]) if shutil.which("pactl") else ""

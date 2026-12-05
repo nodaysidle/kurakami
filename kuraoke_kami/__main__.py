@@ -1,22 +1,24 @@
 import atexit
 import errno
-import shutil
 import signal
 import subprocess
 import sys
 import webbrowser
 
-from . import config, doctor, log
+from . import config, doctor, log, window
 from .server import serve
 
 
 def open_ui(port):
-    url = f"http://127.0.0.1:{port}/?display=1"
-    for cmd in (["omarchy-launch-webapp", url], ["helium-browser", f"--app={url}"], ["chromium", f"--app={url}"]):
-        if shutil.which(cmd[0]):
-            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-            return
-    webbrowser.open(url)
+    """Open the TV screen as an app of its own: a Chromium-family browser in app mode with its own profile.
+    Its window is not part of the user's browser (own process, no extensions, its own Wayland app id
+    "chrome-kuraoke-kami.localhost__-Default", which the desktop entry claims for the name and icon)."""
+    browser = window.browser()
+    if browser:
+        subprocess.Popen([browser, *window.args(port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+        return
+    webbrowser.open(f"http://127.0.0.1:{port}/?display=1")
 
 
 def main():
