@@ -11,6 +11,7 @@ from .lyrics import lrc_get_offset, lrc_set_offset, parse_lrc
 from .player import Mpv, graph, prepare
 
 KEY_RANGE, TEMPO_RANGE = (-12, 12), (0.5, 1.5)
+LOAD_TIMEOUT = 5.0   # seconds mpv gets to open a prepared file before the song is shown as failed
 
 
 def write_lrc(path, text):
@@ -41,10 +42,12 @@ class Engine:
         log.info("engine ready")
 
     # ---------------------------------------------------------------- queue
-    def reserve(self, song, top=False):
+    def reserve(self, song, top=False, at=None):
+        """Queue a song: at the end, first (`top`), or at index `at` (undo of a removal puts it back there)."""
         with self.lock:
             item = {"qid": next(self.qid), "song": song}
-            self.queue.insert(0 if top else len(self.queue), item)
+            n = len(self.queue)
+            self.queue.insert(0 if top else n if at is None else max(0, min(n, at)), item)
             if self.phase == "idle":
                 self._advance()
         return item
@@ -106,16 +109,26 @@ class Engine:
                 self.mpv.set("pause", True)
                 self._graph()
                 self.mpv.cmd("loadfile", prep["audio"], "replace")
-                for _ in range(100):  # wait for the file to be ready, then start together
-                    if self.mpv.get("duration"): break
-                    time.sleep(0.05)
-                else:
-                    raise RuntimeError("mpv could not open " + prep["audio"])
-                self.mpv.set("speed", self.tempo)   # tempo may have been changed during the intro
-                self.mpv.set("pause", False)
-                self.phase = "playing"
             except (RuntimeError, TimeoutError) as ex:
                 err = f"mpv: {ex}"
+        if not err:
+            # Wait for the file WITHOUT the lock: each mpv.get can take its full timeout when mpv is busy,
+            # and state polls and controls need the lock meanwhile. The phase stays "intro" until we start.
+            deadline = time.monotonic() + LOAD_TIMEOUT
+            while gen == self.gen and not self.mpv.get("duration"):
+                if time.monotonic() > deadline:
+                    err = "mpv could not open " + prep["audio"]
+                    break
+                time.sleep(0.05)
+        if not err:
+            with self.lock:
+                if gen != self.gen: return   # skipped (or replaced) while the file loaded
+                try:
+                    self.mpv.set("speed", self.tempo)   # tempo may have been changed during the intro
+                    self.mpv.set("pause", False)
+                    self.phase = "playing"
+                except (RuntimeError, TimeoutError) as ex:
+                    err = f"mpv: {ex}"
         if err:
             self._fail(gen, err)
 
@@ -187,7 +200,7 @@ class Engine:
         """Shift this song's lyrics later (+) or earlier (-); written into the .lrc, so it outlives renames."""
         with self.lock:
             if not self.song:
-                return
+                return False
             path = self.song["path"]
             v = delta + self.lyric_offset if value is None else value
             self.lyric_offset = round(max(-60.0, min(60.0, float(v))), 2)
@@ -202,13 +215,14 @@ class Engine:
                         library.refresh(path)
                     except Exception:
                         log.exception("could not refresh the song book row for %s", path)
-                    return
+                    return True
             offsets = self.cfg["offsets"]
             if self.lyric_offset:
                 offsets[path] = self.lyric_offset
             else:
                 offsets.pop(path, None)
             config.save(self.cfg)
+            return True
 
     def sync_line(self, line):
         """One press: put lyric line `line` where the singer is now -> the new offset (None if not singing)."""

@@ -281,7 +281,8 @@ def refresh(path):
     return st
 
 
-def query(q="", langs=(), countries=(), dedupe=False, limit=200, offset=0, missing=False):
+def query(q="", langs=(), countries=(), dedupe=False, limit=200, offset=0, missing=False, by_number=False, from_number=None):
+    """Song book rows. Searches by number prefix or words; `by_number` orders by number, `from_number` starts there."""
     where, args = [], []
     q = q.strip()
     if q.isdigit():
@@ -294,10 +295,12 @@ def query(q="", langs=(), countries=(), dedupe=False, limit=200, offset=0, missi
             where.append(f"({col}='' OR {col} IN ({','.join('?' * len(vals))}))"); args += list(vals)
     if missing:
         where.append("lyrics IN ('none','suspect')")
+    if from_number is not None:
+        where.append("number >= ?"); args.append(int(from_number))
     w = ("WHERE " + " AND ".join(where)) if where else ""
     inner = f"SELECT *, ROW_NUMBER() OVER (PARTITION BY nkey ORDER BY prio, number) rn FROM songs {w}" if dedupe else f"SELECT *, 1 rn FROM songs {w}"
     con = db()
-    rows = con.execute(f"SELECT * FROM ({inner}) WHERE rn=1 ORDER BY {'number' if q.isdigit() else 'artist COLLATE NOCASE, title COLLATE NOCASE'} LIMIT ? OFFSET ?",
+    rows = con.execute(f"SELECT * FROM ({inner}) WHERE rn=1 ORDER BY {'number' if q.isdigit() or by_number else 'artist COLLATE NOCASE, title COLLATE NOCASE'} LIMIT ? OFFSET ?",
                        args + [limit + 1, offset]).fetchall()
     con.close()
     return [dict(r) for r in rows[:limit]], len(rows) > limit

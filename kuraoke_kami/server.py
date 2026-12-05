@@ -40,12 +40,22 @@ class App:
         self.hits = {}                                   # song id -> {dur, hits}: the last lyrics_search
         self.timing = {"running": False, "id": None, "error": "", "result": "", "share": 0.0, "status": ""}
         self._whisper = (False, 0.0)                     # (speech recognition installed?, when checked)
+        self._jobs = threading.Lock()                    # guards the running/importing flags below
+        self._searches = {}                              # song id -> token of its newest lyrics_search
+
+    def _claim(self, job, flag):
+        """Set job[flag] if it was clear; False when that job already runs. Check and set in one step."""
+        with self._jobs:
+            if job[flag]:
+                return False
+            job[flag] = True
+            return True
 
     # -------------------------------------------------------------- scanning
     def start_scan(self, rebuild=False):
-        if self.scan["running"]:
+        if not self._claim(self.scan, "running"):   # the folder watcher and the Scan button can race here
             return
-        self.scan.update(running=True, count=0, error="")
+        self.scan.update(count=0, error="")
 
         def go():
             try:
@@ -153,7 +163,10 @@ class App:
             dur = lrclib.length(song["path"])
         except (OSError, subprocess.SubprocessError):
             dur = 0.0
+        token = self._searches[song["id"]] = object()
         hits, err = lrclib.candidates(artist, title, dur)
+        if self._searches.get(song["id"]) is not token:   # a newer search for this song finished or is running
+            return {"ok": False, "error": "superseded", "candidates": []}
         self.hits[song["id"]] = {"dur": dur, "hits": hits}   # the full lyrics stay here, not in the response
         return {"ok": err is None, "error": err, "candidates": [
             {"idx": i, "artist": h.get("artist"), "title": h.get("title"), "album": h.get("album"),
@@ -207,12 +220,19 @@ class App:
             return {"ok": False, "error": "notfound"}
         if song["kind"] not in ("audio", "video"):
             return {"ok": False, "error": "kind"}
-        if self.timing["running"]:
+        if not self._claim(self.timing, "running"):   # claimed before the slow availability check below
             return {"ok": False, "error": "busy"}
-        if not whisper.available(self.cfg):
+        # a fresh record right away: the UI must not show the previous song's result when this run ends
+        self.timing.update(id=song["id"], error="", result="", share=0.0, status="")
+        try:
+            ready = whisper.available(self.cfg)
+        except BaseException:
+            self.timing["running"] = False   # never leave the claim behind: every later try would say "busy"
+            raise
+        if not ready:
+            self.timing["running"] = False
             return {"ok": False, "error": "unavailable"}
         lang = str(b.get("lang") or "auto")
-        self.timing = {"running": True, "id": song["id"], "error": "", "result": "", "share": 0.0, "status": ""}
 
         def go():
             try:
@@ -250,17 +270,21 @@ class App:
     def inbox_import(self, b):
         """Copy the picked groups into the library in the background; progress shows in app.scan."""
         from . import importer
-        if self.scan["importing"]:
-            return {"ok": False, "error": "busy"}
         names = {str(n) for n in b.get("names") or []}
+        if not self._claim(self.scan, "importing"):
+            return {"ok": False, "error": "busy"}
         try:
             groups, _ = importer.plan(self._inbox_path(self.cfg))
-        except OSError as e:
-            return {"ok": False, "error": str(e)}
+        except BaseException as e:
+            self.scan["importing"] = False   # never leave the claim behind: every later import would say "busy"
+            if isinstance(e, OSError):
+                return {"ok": False, "error": str(e)}
+            raise
         picked = [g for g in groups if str(g["name"]) in names]
         if not picked:
+            self.scan["importing"] = False
             return {"ok": False, "error": "nothing selected"}
-        self.scan.update(importing=True, log=[])
+        self.scan.update(log=[])
 
         def say(msg):
             self.scan["log"] = (self.scan["log"] + [str(msg)])[-30:]
@@ -288,7 +312,8 @@ class App:
             s = library.get(song_id=b.get("id")) if "id" in b else library.get(number=int(b.get("number", 0)))
             if not s:
                 return {"ok": False, "error": "notfound"}
-            e.reserve(s, bool(b.get("top")))
+            at = b.get("at")
+            e.reserve(s, bool(b.get("top")), at=None if at is None else int(at))
             return {"ok": True, "song": s}
         if name == "unqueue": e.unqueue(int(b["qid"]))
         elif name == "top": e.move_top(int(b["qid"]))
@@ -300,7 +325,9 @@ class App:
         elif name == "tempo": e.set_tempo(b.get("value"), float(b.get("delta", 0)))
         elif name in ("melody", "chorus"): e.toggle(name)
         elif name == "volume": e.set_volume(b.get("value", cfg["volume"]) if "delta" not in b else cfg["volume"] + int(b["delta"]))
-        elif name == "sync": e.set_sync(b.get("value"), float(b.get("delta", 0)))
+        elif name == "sync":
+            ok = e.set_sync(b.get("value"), float(b.get("delta", 0)))
+            return {"ok": ok, "offset": e.lyric_offset if ok else None}
         elif name == "sync_line":
             off = e.sync_line(int(b.get("line", -1)))
             return {"ok": off is not None, "offset": off}
@@ -314,7 +341,8 @@ class App:
         elif name == "clientlog": log.error("browser: %s", str(b.get("msg", ""))[:600])
         elif name == "scan": self.start_scan(bool(b.get("rebuild")))
         elif name == "config":
-            cfg.update({k: v for k, v in b.items() if k in config.EDITABLE})
+            changes = {k: config.coerce(k, v) for k, v in b.items() if k in config.EDITABLE}   # ValueError -> 400
+            cfg.update(changes)
             config.save(cfg)
         elif name == "folder_add":
             p = str(Path(str(b.get("path", ""))).expanduser())
@@ -394,8 +422,15 @@ def handler(app):
             if p == "/api/doctor": return self.json({"report": doctor.report(app.cfg, e)})
             if p == "/api/inbox": return self.json(app.inbox())
             if p == "/api/songs":
+                try:
+                    offset = max(0, int((q.get("offset") or ["0"])[0]))
+                    start = (q.get("from") or [""])[0]
+                    start = int(start) if start else None
+                except ValueError:
+                    return self.json({"error": "bad offset or from"}, 400)
                 rows, more = library.query((q.get("q") or [""])[0], app.cfg["lang_filter"], app.cfg["country_filter"],
-                                           app.cfg["dedupe"], 100, int((q.get("offset") or ["0"])[0]),
+                                           app.cfg["dedupe"], 100, offset,
+                                           by_number=(q.get("sort") or [""])[0] == "number", from_number=start,
                                            missing=(q.get("missing") or ["0"])[0] not in ("", "0"))
                 return self.json({"songs": [{k: r[k] for k in ("id", "number", "title", "artist", "kind", "lang", "country", "lyrics")}
                                             for r in rows], "more": more})
@@ -442,7 +477,12 @@ def handler(app):
             m = re.fullmatch(r"/api/(\w+)", u.path)
             try:
                 n = int(self.headers.get("Content-Length") or 0)
-                body = json.loads(self.rfile.read(n) or b"{}") if n < 1 << 20 else {}
+                if not 0 <= n < 1 << 20:
+                    self.close_connection = True   # the body is not read: this connection can't be reused
+                    raise ValueError("body too large")
+                body = json.loads(self.rfile.read(n) or b"{}")
+                if not isinstance(body, dict):
+                    raise ValueError("body must be a JSON object")
                 if not m: return self.send(404, "nope")
                 self.json(app.act(m[1], body))
             except (ValueError, KeyError, TypeError) as e:

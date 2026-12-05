@@ -280,7 +280,7 @@ Click the karaoke window once, then:
 | `↑` / `↓` | volume |
 | `F` | fullscreen |
 | `Q` / `S` | queue / settings |
-| `Tab` | menu with big buttons |
+| `/` | song book (`Tab` too, while typing a number) |
 | `H` | show or hide this key list |
 | `Esc` | close |
 

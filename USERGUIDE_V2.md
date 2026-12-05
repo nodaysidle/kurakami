@@ -53,7 +53,7 @@ Numbers never change on their own: not when you add songs, not when you rename a
 
 ### From the song book
 
-Press **/** (or **Tab**) to open the song book on the right.
+Press **/** to open the song book on the right (or **Tab** while typing a number). Elsewhere **Tab** moves between the on-screen buttons.
 
 - Type in the search box to search by number, title or artist.
 - The chips under it filter by language (only shown if you gave your folders a language).

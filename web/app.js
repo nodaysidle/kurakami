@@ -16,6 +16,8 @@ let syncOn = false, syncIdx = 0;
 let cands = [], candFor = null, inbox = null;
 let undoFn = null, toastTimer = 0, hudTimer = 0, hudBase = null, errorAt = 0;
 let confirmFn = null, qTimer = 0;
+// the song book on the idle screen: its own list, separate from the drawer's (songs / songSel)
+const book = { songs: [], offset: 0, more: false, seq: 0, loading: false, sig: "", mark: "", reserving: false, from: null, jump: 0 };
 
 // ------------------------------------------------------------------ i18n
 const t = (k) => (I18N[lang] && I18N[lang][k]) ?? I18N.en[k] ?? k;
@@ -33,6 +35,7 @@ function applyI18n() {
     if (!$("#drawer").hidden) renderSongs();
     renderDrawerFilters(true);
     if (inbox) renderInbox();
+    renderBook();
     setTransport(S.phase);
   }
 }
@@ -124,16 +127,29 @@ async function get(path) {
   return r.json();
 }
 
-async function api(name, body = {}) {
+async function api(name, body = {}, timeoutMs = 0) {
+  const ctl = timeoutMs ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : 0;
   try {
     const r = await fetch("/api/" + name, {
       method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify(body),
+      signal: ctl ? ctl.signal : undefined,
     });
     return await r.json();
   } catch (e) {
+    if (e && e.name === "AbortError") return { ok: false, error: "timeout" };
     report(`api ${name}: ${e && e.message}`);
     return { ok: false, error: "network" };
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+// settings changes: say so when the server refused one (it validates every value)
+async function saveConfig(changes) {
+  const r = await api("config", changes);
+  if (!r || !r.ok) flash(t("save_failed"));
+  return r;
 }
 
 // ------------------------------------------------------------------ toast
@@ -261,6 +277,7 @@ async function loadSong(s) {
     if (rev !== myRev) return;
     lines = r.lines || [];
   } catch (e) {
+    if (rev !== myRev) return;   // already the next song: leave its state alone
     lines = [];
     report("lyrics fetch: " + (e && e.message));   // never mark the app offline for this
   }
@@ -271,7 +288,9 @@ async function loadSong(s) {
   }
   if (s.has_cdg) {
     try {
-      const buf = await (await fetch(mediaUrl(`/media/${id}/cdg`))).arrayBuffer();
+      const res = await fetch(mediaUrl(`/media/${id}/cdg`));
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const buf = await res.arrayBuffer();
       if (rev === myRev) cdg = new CDG(buf);
     } catch (e) {
       cdg = null;
@@ -283,6 +302,7 @@ async function loadSong(s) {
 function onPhaseChange(from, to) {
   setTransport(to);
   if (to === "idle") {
+    book.sig = "";   // back on the idle screen: reload the book (lyrics found or timed during the song)
     $("#preview").textContent = "";
     focusNum();
   } else {
@@ -336,24 +356,89 @@ function render() {
 }
 
 function renderIdle() {
-  const q = (S.queue || []).slice(0, 3);
-  const sig = JSON.stringify(q.map((i) => [i.qid, i.song.number]));
-  if (sig !== renderIdle.sig) {
-    renderIdle.sig = sig;
-    const ol = $("#idle-queue");
-    ol.innerHTML = "";
-    q.forEach((it, i) => {
-      const li = document.createElement("li");
-      li.append(el("span", "n", String(i + 1)), el("span", "ttl", songLine(it.song)));
-      ol.append(li);
-    });
-    ol.hidden = !q.length;
-    $("#idle-side-title").hidden = !q.length;
-  }
+  // reload when the library or the filters that shape the list change
+  const sig = JSON.stringify([scanRev, S.cfg.lang_filter, S.cfg.country_filter, S.cfg.dedupe]);
+  if (sig !== book.sig) { book.sig = sig; loadBook(true); }
   const count = $("#idle-count");
   count.textContent = facets ? fmt("song_count", { n: facets.total }) : "";
-  count.hidden = !!q.length || !count.textContent;
-  $("#idle-browse").hidden = !!q.length;
+  markBookEntry();
+}
+
+// the idle book runs in number order; `book.from` starts it at a typed number that is not loaded yet
+async function loadBook(reset) {
+  if (book.loading && !reset) return;
+  const seq = ++book.seq, offset = reset ? 0 : book.offset;
+  book.loading = true;
+  const from = book.from === null ? "" : `&from=${book.from}`;
+  let r;
+  try { r = await get(`/api/songs?sort=number&offset=${offset}${from}`); }
+  catch (e) {
+    if (seq !== book.seq) return;
+    book.loading = false;
+    if (reset) { book.songs = []; renderBook(t("load_failed")); }
+    return;
+  }
+  if (seq !== book.seq) return;
+  book.loading = false;
+  const got = r.songs || [];
+  book.songs = reset ? got : book.songs.concat(got);
+  book.offset = offset + got.length;
+  book.more = !!r.more;
+  renderBook();
+}
+
+function renderBook(errMsg) {
+  const ol = $("#idle-book");
+  ol.innerHTML = "";
+  book.mark = null;
+  if (!book.songs.length) {
+    const empty = errMsg || (facets && facets.total === 0 ? t("book_empty") : book.sig ? t("no_songs") : "");
+    ol.append(el("li", "book-empty", empty));
+    return;
+  }
+  for (const s of book.songs) {
+    const li = document.createElement("li");
+    li.dataset.number = String(s.number);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "book-row";
+    const label = `${t("sing")}: ${rowLabel(s)}`;
+    b.setAttribute("aria-label", label);
+    b.title = label;
+    const txt = el("span", "txt");
+    txt.append(el("b", "", s.title || ""), el("i", "", s.artist || ""));
+    b.append(el("span", "num", String(s.number)), txt, badge(s.lyrics));
+    b.onclick = async (e) => {
+      // one click starts the song: a double-click (or a click while that request runs) must not queue it twice
+      if (e.detail > 1 || book.reserving) return;
+      book.reserving = true;
+      try { await reserve({ id: s.id }); } finally { book.reserving = false; }
+    };
+    li.append(b);
+    ol.append(li);
+  }
+  markBookEntry();
+}
+
+// typing a number highlights that song in the book; a number not loaded yet moves the book to start there
+function markBookEntry() {
+  const want = entry ? String(Number(entry)) : "";
+  if (want === book.mark) return;
+  book.mark = want;
+  $$("#idle-book li.match").forEach((li) => li.classList.remove("match"));
+  clearTimeout(book.jump);
+  if (!want) {
+    if (book.from !== null) { book.from = null; loadBook(true); }   // entry cleared: back to the start of the book
+    return;
+  }
+  const li = $(`#idle-book li[data-number="${want}"]`);
+  if (li) { li.classList.add("match"); li.scrollIntoView({ block: "center" }); return; }   // clear of the fades at the edges
+  book.jump = setTimeout(() => {   // wait for the next digit before asking the server
+    if (String(Number(entry || "")) !== want) return;
+    book.from = Number(want);
+    book.mark = "";                // highlight again once the rows arrive
+    loadBook(true);
+  }, 250);
 }
 
 function setTransport(ph) {
@@ -401,6 +486,7 @@ function onNumInput() {
 }
 
 function updatePreview() {
+  markBookEntry();
   const box = $("#preview");
   box.className = "preview";
   box.textContent = "";
@@ -454,9 +540,10 @@ function renderQueue() {
 }
 
 async function removeQueueItem(q) {
+  const at = ((S && S.queue) || []).findIndex((x) => x.qid === q.qid);
   await api("unqueue", { qid: q.qid });
   flash(fmt("removed", { s: q.song.title }), async () => {
-    await api("reserve", { id: q.song.id });
+    await api("reserve", at >= 0 ? { id: q.song.id, at } : { id: q.song.id });
     flash(t("queue_restored"));
   });
 }
@@ -518,8 +605,6 @@ function renderSongs() {
     const li = document.createElement("li");
     li.id = "song-" + i;
     li.className = "songrow";
-    li.setAttribute("role", "option");
-    li.setAttribute("aria-selected", "false");
 
     const pick = document.createElement("button");
     pick.type = "button";
@@ -550,9 +635,9 @@ function markSelected(scroll, focus) {
   $$("#songs .songrow").forEach((li, i) => {
     const on = i === songSel;
     li.classList.toggle("sel", on);
-    li.setAttribute("aria-selected", on ? "true" : "false");
+    const pick = li.querySelector(".pick");
+    if (pick) { if (on) pick.setAttribute("aria-current", "true"); else pick.removeAttribute("aria-current"); }
   });
-  $("#q").removeAttribute("aria-activedescendant");
   $("#song-status").textContent = songSel >= 0 && songs[songSel] ? rowLabel(songs[songSel]) : "";
   if (songSel < 0) return;
   const row = document.getElementById("song-" + songSel);
@@ -594,7 +679,8 @@ function renderDrawerFilters(force) {
     b.setAttribute("aria-pressed", sel.has(code) ? "true" : "false");
     b.onclick = async () => {
       if (sel.has(code)) sel.delete(code); else sel.add(code);
-      await api("config", { lang_filter: [...sel] });
+      const r = await saveConfig({ lang_filter: [...sel] });
+      if (!r || !r.ok) return;
       S.cfg.lang_filter = [...sel];
       renderDrawerFilters(true);
       loadSongs(true);
@@ -640,12 +726,13 @@ async function searchLyrics() {
     id: candFor.id,
     artist: $("#ld-artist").value.trim(),
     title: $("#ld-title-input").value.trim(),
-  });
+  }, 60000);
   btn.disabled = false;
   cands = (r && r.candidates) || [];
   if (!cands.length) {
     const net = !r || r.error === "network" || r.error === "service unavailable";
-    if (net) setLyricsStatus(t("err_network"), "warn");
+    if (r && r.error === "timeout") setLyricsStatus(t("err_timeout"), "warn");
+    else if (net) setLyricsStatus(t("err_network"), "warn");
     else if (r.ok === false && r.error) setLyricsStatus(t("err_generic"), "warn");
     else setLyricsStatus(t("no_matches"), "warn");
     return;
@@ -665,12 +752,13 @@ function renderCandidates() {
     b.type = "button";
     b.className = "cand";
     const head = el("div", "cand-head");
-    head.append(el("span", "cand-title", `${c.artist || "?"} — ${c.title || "?"}`));
+    const name = [c.artist, c.title].filter(Boolean).join(" — ");   // lrclib may leave either out: show what is there
+    head.append(el("span", "cand-title", name));
     const meta = [c.album, c.duration ? clock(c.duration) : "", c.delta ? fmt("delta", { n: Math.round(c.delta) }) : "",
       c.synced ? t("synced") : t("plain")].filter(Boolean).join(" · ");
     const prev = (c.preview || []).join("  /  ");
     b.append(head, el("div", "cand-meta", meta), el("div", "cand-prev", prev));
-    b.setAttribute("aria-label", fmt("use_lyrics", { s: `${c.artist || "?"} — ${c.title || "?"}` }));
+    b.setAttribute("aria-label", fmt("use_lyrics", { s: name }));
     b.onclick = () => saveCandidate(i);
     li.append(b);
     ul.append(li);
@@ -779,7 +867,7 @@ function renderSettings() {
       const li = document.createElement("li");
       const txt = el("span", "txt");
       txt.append(el("b", "", f.path),
-        el("i", "", `#${f.start} · ${f.lang || "—"} · ${f.country || "—"}`));
+        el("i", "", [`#${f.start}`, f.lang, f.country].filter(Boolean).join(" · ")));   // only the labels that are set
       li.append(txt, iconBtn("x", fmt("remove_folder", { s: f.path }), () => askRemoveFolder(f)));
       ul.append(li);
     });
@@ -1001,8 +1089,8 @@ async function applySync() {
 async function nudge(delta) {
   const r = await api("sync", { delta });
   if (!r || !r.ok) return;
-  if (S) S.lyric_offset = Math.round(Math.max(-60, Math.min(60, (Number(S.lyric_offset) || 0) + delta)) * 100) / 100;
-  flash(fmt("sync_result", { s: signed(S ? S.lyric_offset : delta) }));
+  if (S) S.lyric_offset = Number(r.offset) || 0;
+  flash(fmt("sync_result", { s: signed(Number(r.offset) || 0) }));
 }
 
 async function toggleFullscreen() {
@@ -1097,17 +1185,21 @@ function onKeyDown(e) {
   if (e.target === numin) {
     if (/^[0-9]$/.test(k)) return;
     if (k === "Enter") { e.preventDefault(); reserveEntry(); return; }
+    if (k === "Tab" && !e.shiftKey) { e.preventDefault(); openDrawer(); return; }   // number box -> song book
     if (k === "Backspace" || k === "Delete" || k === "ArrowLeft" || k === "ArrowRight" || k === "Home" || k === "End") return;
   } else if (typing) {
     if (k === "Escape") e.target.blur();
     return;
   }
+  if (k === "Tab") return;   // anywhere else Tab moves focus, so the keyboard reaches every button
+  // a focused button keeps its own Space and Enter: no global pause, no number reserve on top of its click
+  if (tag === "button" && (k === " " || k === "Enter")) return;
 
   if (/^[0-9]$/.test(k)) { e.preventDefault(); setEntry(entry + k); if (S && S.phase === "idle") focusNum(); return; }
   if (k === "Enter") { if (entry) { e.preventDefault(); reserveEntry(); } return; }
   if (k === "Backspace") { e.preventDefault(); setEntry(entry.slice(0, -1)); return; }
   if (k === "Escape") { if (entry) { e.preventDefault(); setEntry(""); } return; }
-  if (k === "Tab" || k === "/") { e.preventDefault(); openDrawer(); return; }
+  if (k === "/") { e.preventDefault(); openDrawer(); return; }
 
   const key = k.length === 1 ? k.toLowerCase() : k;
   const map = {
@@ -1150,19 +1242,19 @@ function wireSettings() {
   $("#s-lang").addEventListener("change", (e) => {
     lang = e.target.value;           // instant feedback; the server confirms on the next poll
     applyI18n();
-    api("config", { lang });
+    saveConfig({ lang });
   });
   $("#s-intro").addEventListener("change", (e) => {
     const v = Math.max(0, Math.min(30, Number(e.target.value) || 0));
     e.target.value = String(v);
-    api("config", { intro: v });
+    saveConfig({ intro: v });
   });
   $("#s-dedupe").addEventListener("change", (e) => {
-    api("config", { dedupe: e.target.checked });
+    saveConfig({ dedupe: e.target.checked });
     setTimeout(() => loadSongs(true), 150);
   });
-  $("#s-sf").addEventListener("change", (e) => api("config", { soundfont: e.target.value.trim() }));
-  $("#s-inbox").addEventListener("change", (e) => api("config", { inbox: e.target.value.trim() }));
+  $("#s-sf").addEventListener("change", (e) => saveConfig({ soundfont: e.target.value.trim() }));
+  $("#s-inbox").addEventListener("change", (e) => saveConfig({ inbox: e.target.value.trim() }));
   $("#scan-btn").addEventListener("click", async () => {
     $("#scan-btn").disabled = true;
     await api("scan", { rebuild: false });
@@ -1271,6 +1363,10 @@ function wireOverlays() {
   $("#t-next").addEventListener("click", () => api("next"));
 
   $("#numin").addEventListener("input", onNumInput);
+  $("#idle-book").addEventListener("scroll", (e) => {
+    const ol = e.currentTarget;
+    if (book.more && !book.loading && ol.scrollTop + ol.clientHeight > ol.scrollHeight - 240) loadBook(false);
+  }, { passive: true });
   $("#toast-undo").addEventListener("click", doUndo);
 }
 

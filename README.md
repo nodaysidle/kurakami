@@ -18,7 +18,7 @@
   </p>
 </div>
 
-<p align="center"><img src="docs/screenshots/lyrics.png" alt="Lyrics filling word by word in amber, with the progress strip and Up next at the bottom"></p>
+<p align="center"><img src="docs/screenshots/lyrics.png" alt="Lyrics filling word by word in the accent colour, with the next line below and the progress strip at the bottom"></p>
 
 Linux only, shaped around Omarchy and Hyprland. A small Python server (standard library, no pip) plays the audio with
 `mpv`, renders MIDI with `fluidsynth` and mixes stems with `ffmpeg`. The screen is one Chromium app window that tiles like
@@ -45,22 +45,22 @@ Download songs → Settings → Import (or `karaokeimp`, or just drop files in a
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/idle.png" alt="Idle screen: song number 1003 typed, the matching song previewed under it"><br><sub>Type a number: the song shows before you press Enter</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/idle.png" alt="Idle screen: song number 10018 typed, previewed under it and highlighted in the song book on the right"><br><sub>Type a number: the song shows, and the book on the right jumps to it</sub></td>
     <td width="50%" align="center"><img src="docs/screenshots/intro.png" alt="Intro screen with song number, title, artist and countdown bar"><br><sub>Intro with countdown</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/songbook.png" alt="Song book panel with search, language chip, Missing lyrics filter and lyrics marks"><br><sub>Song book (<code>/</code>): search, filters, lyrics marks</sub></td>
-    <td align="center"><img src="docs/screenshots/find-lyrics.png" alt="Find lyrics dialog with artist, title, search and Time with speech recognition"><br><sub>Find lyrics (<code>L</code>) and speech-recognition timing</sub></td>
+    <td align="center"><img src="docs/screenshots/songbook.png" alt="Song book panel searching for coma, with the Missing lyrics filter and lyrics marks"><br><sub>Song book (<code>/</code>): search, filters, lyrics marks</sub></td>
+    <td align="center"><img src="docs/screenshots/find-lyrics.png" alt="Find lyrics dialog with artist, title, Search and Time with speech recognition"><br><sub>Find lyrics (<code>L</code>) and speech-recognition timing</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/sync.png" alt="Tap-to-sync: one lyric line large, with arrows to choose a line"><br><sub>Tap-to-sync (<code>T</code>)</sub></td>
-    <td align="center"><img src="docs/screenshots/settings.png" alt="Settings panel: General, Library, Import"><br><sub>Settings (<code>S</code>): library, import, diagnostics</sub></td>
+    <td align="center"><img src="docs/screenshots/sync.png" alt="Tap-to-sync: line 1 of 47 large in the accent colour, the next line under it, keys to choose a line"><br><sub>Tap-to-sync (<code>T</code>)</sub></td>
+    <td align="center"><img src="docs/screenshots/settings.png" alt="Settings panel: General, Library with the song folder, Import"><br><sub>Settings (<code>S</code>): library, import, diagnostics</sub></td>
   </tr>
 </table>
 
 | Surface | What it does |
 |---|---|
-| **Idle** | A big number slot. While you type, the matching song (title, artist, lyrics mark) appears under it; **Enter** reserves. Beside it: what is queued next, or how many songs you have. |
+| **Idle** | A big number slot. While you type, the matching song (title, artist, lyrics mark) appears under it; **Enter** reserves. Beside it: the song book, always open: click a song to sing it; the typed number is highlighted in the list. |
 | **Intro** | Song number, title, artist and a countdown bar. Warns when the song has no lyrics (“press L”) or doubtful lyrics (“press T”). **Space** skips it. |
 | **Lyrics** | Two lines in the middle, sung words turn amber, count-in dots before the first line and after long breaks. Bottom strip: progress, elapsed / remaining, restart / pause, Up next. Key / tempo / melody / chorus changes show for two seconds top-right, only when not at default. |
 | **Song book** (`/`) | A wide panel: search by number, title or artist; language chips; **Missing lyrics (N)** filter; a lyrics mark per row. `↑` `↓` move, `Enter` adds, `Shift+Enter` sings next, `L` finds lyrics; clicking a row shows the same actions. |
@@ -70,8 +70,11 @@ Download songs → Settings → Import (or `karaokeimp`, or just drop files in a
 | **Settings** (`S`) | General (language, intro length, hide duplicates), Library (folders, start numbers, scan), Import (inbox), Audio (SoundFont), Diagnostics, Keyboard shortcuts, Advanced (rebuild database, typed confirmation; Quit). |
 | **Error** | The reason and “Skipping in 5 s”, then the queue moves on. |
 
-The look is deliberately plain: flat black, white lyrics with a thick outline, one amber accent, real SVG icons, sentence
-case. Respects `prefers-reduced-motion`; every control is labelled and reachable by keyboard.
+The look is a late-night stage: plum-black background, white lyrics with a thick outline, one pink accent, real SVG icons,
+sentence case. Type is Bricolage Grotesque (numbers, titles, lyrics) and Figtree (controls), both bundled in `web/fonts`
+under the SIL Open Font License, so nothing loads from the internet. The idle screen keeps the song book open on the right:
+click a song to sing it, or type its number and it lights up. Narrow or tiled windows stack to one column.
+Respects `prefers-reduced-motion`; every control is labelled.
 
 ## Keyboard
 
@@ -84,7 +87,7 @@ Click the window once, then:
 | `N` / `R` | next song / restart | `M` / `C` | melody / chorus on / off |
 | `T` | tap-to-sync the lyrics | `,` / `.` | lyrics earlier / later (0.25 s) |
 | `L` | find lyrics | `<` / `>` | lyrics earlier / later (2 s) |
-| `/` or `Tab` | song book | `↑` / `↓` | volume |
+| `/` (or `Tab` in the number box) | song book | `↑` / `↓` | volume |
 | `Q` / `S` | queue / settings | `F` | fullscreen |
 | `U` | undo (clear queue) | `H` / `Esc` | shortcuts / close |
 

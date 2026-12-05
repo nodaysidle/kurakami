@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#0d0a17">
 <title>Kuraoke Kami</title>
 <link rel="stylesheet" href="/static/style.css">
 <script>/*BOOT*/</script>
@@ -44,10 +44,12 @@
       </div>
       <div id="preview" class="preview" role="status" aria-live="polite"></div>
     </div>
-    <aside class="idle-side">
-      <h2 class="side-title" id="idle-side-title" data-i18n="up_next"></h2>
-      <ol id="idle-queue" class="idle-queue" hidden></ol>
-      <p id="idle-count" class="idle-count"></p>
+    <aside class="idle-side" aria-labelledby="idle-side-title">
+      <header class="book-head">
+        <h2 class="side-title" id="idle-side-title" data-i18n="songs_title"></h2>
+        <p id="idle-count" class="book-count"></p>
+      </header>
+      <ol id="idle-book" class="idle-book" aria-labelledby="idle-side-title"></ol>
       <p id="idle-browse" class="idle-browse" data-i18n="browse_hint"></p>
     </aside>
     <p class="stage-foot" data-i18n="shortcuts_hint"></p>
@@ -117,8 +119,8 @@
     <div class="searchbox">
       <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
       <div class="stack">
-        <input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="true" required
-               aria-controls="songs" aria-autocomplete="list" aria-label="Search" data-i18n-aria="search_label">
+        <input id="q" type="search" autocomplete="off" required
+               aria-label="Search" data-i18n-aria="search_label">
         <label class="prompt" for="q" data-i18n="search_ph"></label>
       </div>
     </div>
@@ -128,7 +130,7 @@
     <div id="facets-langs" class="chips" role="group" aria-label="Language filters" data-i18n-aria="s_filters_lang"></div>
     <button type="button" class="chip" id="missing-toggle" aria-pressed="false"></button>
   </div>
-  <ul id="songs" class="songlist" role="listbox" aria-label="Song book" data-i18n-aria="songs_title"></ul>
+  <ul id="songs" class="songlist" aria-label="Song book" data-i18n-aria="songs_title"></ul>
   <p id="song-status" class="sr-only" aria-live="polite"></p>
   <div class="sheet-foot">
     <button type="button" class="secondary" id="more" hidden data-i18n="more"></button>

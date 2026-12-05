@@ -36,15 +36,55 @@ DEFAULTS = {
 EDITABLE = {"lang", "lang_filter", "country_filter", "dedupe", "volume", "melody", "chorus",
             "inbox", "port", "soundfont", "intro"}
 
+# numbers that must stay inside a range (inclusive)
+RANGES = {"port": (1, 65535), "volume": (0, 130), "intro": (0, 60)}
+# lists whose items are not strings
+LIST_ITEMS = {"folders": dict}
+
 _lock = threading.Lock()
+
+
+def coerce(key, value):
+    """`value` checked against the type of DEFAULTS[key]: the value to store, or ValueError.
+
+    A bad value would otherwise surface far away (a str intro breaks the next song, a str port the next start)."""
+    default = DEFAULTS[key]
+    ok = False
+    if isinstance(default, bool):
+        ok = isinstance(value, bool)
+    elif isinstance(default, int):   # bool is an int in Python: never accept it as a number
+        ok = isinstance(value, (int, float)) and not isinstance(value, bool)
+        if ok and key == "port":
+            ok = float(value).is_integer()
+            value = int(value) if ok else value
+    elif isinstance(default, str):
+        ok = isinstance(value, str)
+    elif isinstance(default, list):
+        ok = isinstance(value, list) and all(isinstance(v, LIST_ITEMS.get(key, str)) for v in value)
+    elif isinstance(default, dict):
+        ok = isinstance(value, dict)
+    if ok and key in RANGES:
+        lo, hi = RANGES[key]
+        ok = lo <= value <= hi
+    if not ok:
+        raise ValueError(f"{key}: invalid value {value!r}")
+    return value
 
 
 def load():
     cfg = dict(DEFAULTS)
     try:
-        cfg.update({k: v for k, v in json.loads(CFG_FILE.read_text()).items() if k in DEFAULTS})  # drop keys of older versions
+        saved = json.loads(CFG_FILE.read_text())
     except (OSError, ValueError):
-        pass
+        saved = {}
+    if isinstance(saved, dict):
+        for k, v in saved.items():
+            if k not in DEFAULTS:   # drop keys of older versions
+                continue
+            try:
+                cfg[k] = coerce(k, v)
+            except ValueError:      # a hand-edited bad value falls back to the default instead of breaking later
+                pass
     if not cfg["token"]:
         cfg["token"] = secrets.token_urlsafe(12)
         save(cfg)

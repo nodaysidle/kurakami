@@ -106,6 +106,15 @@ class Library(unittest.TestCase):
         self.assertEqual({r["country"] for r in library.query(countries=["US"])[0]}, {"US"})
         self.assertEqual(library.get(number=50000)["title"], "Ang Kanta")
 
+    def test_number_order_and_start(self):
+        library.scan(self.cfg)
+        nums = [r["number"] for r in library.query(by_number=True, limit=100)[0]]
+        self.assertEqual(nums, sorted(nums))                               # idle book: number order, not artist
+        rows, more = library.query(by_number=True, from_number=50000, limit=100)
+        self.assertEqual(([r["number"] for r in rows], more), ([50000], False))   # a typed number starts the book there
+        page, more = library.query(by_number=True, from_number=nums[1], limit=2)
+        self.assertEqual(([r["number"] for r in page], more), (nums[1:3], True))
+
     def test_rebuild_renumbers(self):
         library.scan(self.cfg)
         self.cfg["folders"][0]["start"] = 7000
